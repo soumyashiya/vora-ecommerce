@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import {
+  FiArrowRight,
   FiShield,
   FiFileText,
   FiTruck,
@@ -65,24 +67,32 @@ export default function CTA() {
           transition={{ duration: 0.8, ease: EASE }}
           className="max-w-[min(760px,94%)]"
         >
-          <h2 className="display-2 font-serif text-cream">
+          <p className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-cream/70 sm:hidden">
+            <span className="h-1.5 w-1.5 rounded-full bg-chartreuse" />
+            Wholesale &amp; bulk
+          </p>
+          <h2 className="display-2 font-serif text-cream max-sm:text-[32px] max-sm:leading-[1.06]">
             Buying in Bulk?{" "}
             <i className="serif-italic">Get Vora Labs Wholesale Pricing</i>
           </h2>
           {/* 17px sits below the large-text threshold, and the cartons behind
               it only clear the type from lg — so it runs brighter until then. */}
-          <p className="mt-5 max-w-[48ch] text-[17px] font-light leading-relaxed text-cream/90 lg:text-cream/80">
+          <p className="mt-4 max-w-[48ch] text-[15px] font-light sm:mt-5 sm:text-[17px] leading-relaxed text-cream/90 lg:text-cream/80">
             Volume rates and scheduled supply for labs and research groups, with the same batch-level COA on every unit.
           </p>
-          <div className="mt-8">
+          <Link href="/wholesale" className="btn-accent mt-6 flex w-full items-center justify-center gap-2 sm:hidden">
+            Get a wholesale quote
+            <FiArrowRight size={16} />
+          </Link>
+          <div className="mt-8 hidden sm:block">
             <OnDarkButton href="/wholesale">Get a wholesale quote</OnDarkButton>
           </div>
         </motion.div>
 
-        <div className="mt-12 border-t border-cream/25 pt-7">
+        <div className="mt-7 sm:mt-12 sm:border-t sm:border-cream/25 sm:pt-7">
           {/* Phones read these as a tidy pair of columns; from sm the row has
               the width to wrap on its own. */}
-          <ul className="grid grid-cols-1 gap-x-6 gap-y-4 xs:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-10 sm:gap-y-5">
+          <ul className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-x-10 sm:gap-y-5">
             {PERKS.map(({ label, Icon }, i) => (
               <motion.li
                 key={label}
@@ -90,10 +100,14 @@ export default function CTA() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: i * 0.07, ease: EASE }}
-                className="flex items-center gap-2.5 text-cream"
+                className={`flex items-center gap-2.5 rounded-[12px] bg-cream/[0.06] px-3 py-3 text-cream sm:rounded-none sm:bg-transparent sm:p-0 ${
+                  i === PERKS.length - 1 ? "col-span-2 justify-center" : ""
+                } sm:justify-start`}
               >
-                <Icon size={18} className="flex-none opacity-80" />
-                <span className="label-xs text-[12px] sm:whitespace-nowrap sm:text-[13px]">
+                <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-chartreuse/15 text-chartreuse sm:contents sm:text-cream">
+                  <Icon size={15} className="flex-none sm:h-[18px] sm:w-[18px] sm:opacity-80" />
+                </span>
+                <span className="label-xs text-[10.5px] leading-tight sm:whitespace-nowrap sm:text-[13px]">
                   {label}
                 </span>
               </motion.li>
