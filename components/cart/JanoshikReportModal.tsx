@@ -52,7 +52,7 @@ export default function JanoshikReportModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-espresso/80 p-4 backdrop-blur-sm sm:p-8"
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-espresso/80 backdrop-blur-sm sm:items-center sm:p-8"
             onClick={() => setOpen(false)}
             role="dialog"
             aria-modal="true"
@@ -66,7 +66,7 @@ export default function JanoshikReportModal({
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               // svh, not vh: with the mobile browser chrome showing, 92vh is
               // taller than the visible area and buries the close control.
-              className="relative flex max-h-[92svh] w-full max-w-[880px] flex-col overflow-hidden rounded-[14px] bg-cream shadow-lift"
+              className="relative flex max-h-[94svh] w-full max-w-[880px] flex-col overflow-hidden rounded-t-[18px] bg-cream shadow-lift sm:max-h-[92svh] sm:rounded-[14px]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}

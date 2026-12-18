@@ -6,7 +6,12 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { IMG } from "@/lib/data";
+import Link from "next/link";
+import { FiArrowRight, FiCheck } from "react-icons/fi";
 import { OnDarkButton } from "./ui/Bits";
+
+/** Phone-only proof points under the CTA. */
+const PROOF = ["99%+ HPLC purity", "COA with every order", "Tracked shipping"];
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -76,7 +81,7 @@ export default function Hero() {
           pack up past the edges, so it gets its own block on top — square,
           anchored right, which frames exactly the pack and pen — and the copy
           sits below it. From md the photo runs full-bleed behind the type. */}
-      <div ref={imgRef} className="relative aspect-square w-full sm:aspect-[4/3] md:absolute md:inset-0 md:aspect-auto">
+      <div ref={imgRef} className="relative aspect-[5/4] w-full sm:aspect-[4/3] md:absolute md:inset-0 md:aspect-auto">
         <Image
           src={IMG.hero}
           alt="Retatrutide 40mg carton and pre-filled pen in warm studio light"
@@ -89,7 +94,7 @@ export default function Hero() {
           // image to the container HEIGHT — it needs well over 100vw of pixels.
           // These hints stop Next serving a soft, upscaled 640px file.
           sizes="(max-width: 639px) 200vw, (max-width: 767px) 150vw, (max-width: 1280px) 140vw, 120vw"
-          className="object-cover object-right md:object-[80%_center] xl:object-[88%_center]"
+          className="object-cover object-[right_62%] sm:object-right md:object-[80%_center] xl:object-[88%_center]"
         />
         {/* Phones: darken under the header and melt the bottom edge into the
             copy block below. */}
@@ -105,22 +110,52 @@ export default function Hero() {
       <div className="absolute inset-0 hidden bg-espresso/22 md:block lg:hidden" />
       <div className="absolute inset-0 hidden md:block bg-gradient-to-t from-espresso/85 via-espresso/30 to-espresso/25 lg:from-espresso/40 lg:via-transparent lg:to-espresso/20" />
 
-      <div className="container-x relative flex flex-col justify-end pb-12 pt-4 md:h-full md:pb-[clamp(56px,9vh,110px)] md:pt-0">
-        <div className="max-w-[min(640px,92%)]">
-          <p className="hero-rise eyebrow text-cream">Lab tested · Same-day dispatch</p>
+      <div className="container-x relative flex flex-col justify-end pb-10 pt-2 md:h-full md:pb-[clamp(56px,9vh,110px)] md:pt-0">
+        <div className="md:max-w-[min(640px,92%)]">
+          <p className="hero-rise eyebrow flex items-center gap-2 text-cream">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-chartreuse md:hidden" />
+            Lab tested · Same-day dispatch
+          </p>
 
-          <h1 className="hero-rise display-1 mt-5 font-serif text-cream">
+          <h1 className="hero-rise display-1 mt-4 font-serif text-cream md:mt-5">
             Vora Labs Peptides,
             <br />
             Verified Every Batch
           </h1>
 
-          <p className="hero-rise mt-6 max-w-[46ch] text-[17px] font-light leading-relaxed text-cream/85">
+          <p className="hero-rise mt-4 max-w-[46ch] text-[16px] md:mt-6 md:text-[17px] font-light leading-relaxed text-cream/85">
             99%+ HPLC purity, independent Janoshik testing and a certificate of
             analysis with every order. Ready-to-use pens, shipped tracked.
           </p>
 
-          <div className="hero-rise mt-9">
+          {/* Phones: full-width accent CTA, a secondary link and quick proof
+              points, sized for a thumb. From md the original pill. */}
+          <div className="hero-rise mt-7 md:hidden">
+            <Link href="/products" className="btn-accent w-full">
+              Shop all products <FiArrowRight size={16} />
+            </Link>
+            <Link
+              href="/why-us"
+              className="mt-3 flex w-full items-center justify-center rounded-full border border-cream/30 py-[14px] text-[13px] font-medium uppercase tracking-[0.07em] text-cream/90 transition-colors active:bg-cream/10"
+            >
+              See our lab testing
+            </Link>
+            <ul className="mt-6 grid grid-cols-3 gap-2 border-t border-cream/15 pt-5">
+              {PROOF.map((p) => (
+                <li
+                  key={p}
+                  className="flex flex-col items-center gap-2 text-center text-[11.5px] leading-snug text-cream/75"
+                >
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-chartreuse/15 text-chartreuse">
+                    <FiCheck size={14} />
+                  </span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="hero-rise mt-9 hidden md:block">
             <OnDarkButton href="/products">Shop all products</OnDarkButton>
           </div>
         </div>

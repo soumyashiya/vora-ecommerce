@@ -8,6 +8,7 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import { AuthField, PasswordField } from "@/components/auth/AuthFields";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/ui/Toast";
+import { ApiError } from "@/lib/apiClient";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -59,7 +60,15 @@ function LoginForm() {
       toast.success(`Welcome back, ${user.name?.split(" ")[0] || "researcher"}.`);
       router.push(redirect);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Sign in failed.";
+      // 401 is the service's "Invalid credentials": say what to do about it.
+      const msg =
+        err instanceof ApiError && err.status === 401
+          ? "That email and password don’t match an account. Check them, or reset your password."
+          : err instanceof ApiError && err.status >= 500
+            ? "Sign in is temporarily unavailable. Please try again in a few minutes."
+            : err instanceof Error
+              ? err.message
+              : "Sign in failed.";
       setError(msg);
       toast.error(msg);
       setLoading(false);

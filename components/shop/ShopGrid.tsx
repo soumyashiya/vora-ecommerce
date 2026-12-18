@@ -97,8 +97,34 @@ export default function ShopGrid() {
       <CollectionBanner collection={collection} />
 
       {/* Collection tabs + Filter & Sort */}
-      <div className="container-x mt-8 lg:mt-10">
-        <div className="flex items-center gap-4 border-b border-sand">
+      <div className="container-x mt-6 sm:mt-8 lg:mt-10">
+        {/* Phones: swipeable chips running edge to edge, the same pattern as
+            the home page rail, instead of a clipped row of underlined tabs. */}
+        <div
+          role="tablist"
+          aria-label="Collections"
+          className="no-scrollbar -mx-[max(20px,3.2vw)] flex gap-2 overflow-x-auto px-[max(20px,3.2vw)] sm:hidden"
+        >
+          {COLLECTIONS.map((c) => {
+            const on = collection.slug === c.slug;
+            return (
+              <button
+                key={c.slug}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => selectCollection(c.slug)}
+                className={`h-10 flex-none whitespace-nowrap rounded-full border px-4 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors duration-300 ${
+                  on ? "border-espresso bg-espresso text-cream" : "border-sand bg-cream text-clay"
+                }`}
+              >
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="hidden items-center gap-4 border-b border-sand sm:flex">
           {/* Phones: the tabs get the full row and scroll; a fade on the
               trailing edge says there are more. Filter moves to the count row. */}
           <div className="relative min-w-0 flex-1">
@@ -140,7 +166,7 @@ export default function ShopGrid() {
           </button>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3 sm:mt-5">
+        <div className="mt-3 flex items-center justify-between gap-3 sm:mt-5">
           <p className="text-[13px] font-light text-clay">
             {items.length} {items.length === 1 ? "product" : "products"}
             {sort !== "featured" && (
@@ -151,7 +177,7 @@ export default function ShopGrid() {
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Filter and sort"
-            className="flex flex-none items-center gap-2 rounded-full border border-sand px-4 py-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-espresso sm:hidden"
+            className="flex h-10 flex-none items-center gap-2 rounded-full bg-beige px-4 text-[12px] font-medium uppercase tracking-[0.06em] text-espresso transition-colors active:bg-sand sm:hidden"
           >
             <span>Filter &amp; Sort</span>
             <FiSliders size={14} />
@@ -228,7 +254,7 @@ function CollectionBanner({ collection }: { collection: (typeof COLLECTIONS)[num
         <span className="absolute inset-y-0 left-0 hidden w-1/2 bg-gradient-to-r from-[#2B150C]/70 to-transparent lg:block" />
       </div>
 
-      <div className="container-x relative flex h-full items-center py-10 lg:absolute lg:inset-0 lg:py-0">
+      <div className="container-x relative flex h-full items-center pb-7 pt-5 sm:py-10 lg:absolute lg:inset-0 lg:py-0">
         <motion.div
           key={collection.slug}
           initial={{ opacity: 0, y: 14 }}
@@ -236,15 +262,15 @@ function CollectionBanner({ collection }: { collection: (typeof COLLECTIONS)[num
           transition={{ duration: 0.6, ease: EASE }}
           className="max-w-[30rem] lg:max-w-[34%]"
         >
-          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-chartreuse">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-chartreuse sm:text-[12px]">
             {collection.eyebrow}
           </p>
           {/* While the banner is stacked the headline gets its own scale —
               4.4vw bottoms out at 36px, which is far too heavy on a phone. */}
-          <h1 className="mt-4 font-serif text-[clamp(1.75rem,7vw,2.5rem)] leading-[1.02] tracking-display text-cream lg:text-[clamp(2.25rem,4.4vw,4rem)]">
+          <h1 className="mt-2.5 font-serif text-[clamp(1.75rem,7vw,2.5rem)] sm:mt-4 leading-[1.02] tracking-display text-cream lg:text-[clamp(2.25rem,4.4vw,4rem)]">
             {collection.headline}
           </h1>
-          <p className="mt-4 max-w-[40ch] text-[15px] font-light leading-relaxed text-cream/80 lg:text-[16px]">
+          <p className="mt-2.5 line-clamp-2 max-w-[40ch] text-[14px] font-light leading-relaxed text-cream/75 sm:mt-4 sm:line-clamp-none sm:text-[15px] lg:text-[16px]">
             {collection.blurb}
           </p>
         </motion.div>

@@ -84,6 +84,8 @@ export default function LabResultsModal({ product }: { product: Product }) {
             <div className="overflow-y-auto overscroll-contain">
               {/* Header band */}
               <div className="relative overflow-hidden bg-gradient-to-br from-beige via-beige to-sand px-5 pb-6 pt-5 sm:px-7 sm:pb-7 sm:pt-6">
+                {/* Phones: grab handle so it reads as a bottom sheet. */}
+                <span aria-hidden className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-espresso/20 sm:hidden" />
                 <button
                   type="button"
                   onClick={close}
@@ -104,17 +106,23 @@ export default function LabResultsModal({ product }: { product: Product }) {
 
                     <h2
                       id="lab-modal-title"
-                      className="mt-4 font-serif text-[clamp(1.9rem,6vw,2.5rem)] leading-[1.02] tracking-display text-espresso"
+                      className="mt-4 pr-28 font-serif xs:pr-0 text-[clamp(1.9rem,6vw,2.5rem)] leading-[1.02] tracking-display text-espresso"
                     >
                       Independently
                       <br />
                       <span className="serif-italic">assayed</span>
                     </h2>
-                    <p className="mt-3 max-w-[30ch] text-[14px] font-light leading-relaxed text-clay sm:text-[15px]">
+                    <p className="mt-3 max-w-[34ch] pr-28 text-[14px] xs:pr-0 font-light leading-relaxed text-clay sm:text-[15px]">
                       {product.name} · batch{" "}
                       <span className="font-medium text-espresso">{product.batchNumber}</span>{" "}
                       was tested by Janoshik Analytical.
                     </p>
+                  </div>
+
+                  {/* Narrow phones: a small packshot tucked under the close
+                      button instead of no product at all. */}
+                  <div className="absolute right-5 top-[68px] aspect-square w-[84px] overflow-hidden rounded-[10px] shadow-sm xs:hidden">
+                    <Image src={product.image} alt="" fill sizes="84px" className="object-cover" />
                   </div>
 
                   <div className="relative mt-8 hidden aspect-square w-[150px] flex-none overflow-hidden rounded-[10px] xs:block sm:w-[170px]">
@@ -131,8 +139,10 @@ export default function LabResultsModal({ product }: { product: Product }) {
 
               <div className="px-5 pb-6 pt-5 sm:px-7 sm:pb-7 sm:pt-6">
                 {/* Batch facts */}
-                <dl className="grid grid-cols-3 gap-2 sm:gap-3">
-                  <Fact label="Batch" value={product.batchNumber} small />
+                {/* Phones: the batch code gets its own full-width row so it
+                    never breaks across lines. */}
+                <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+                  <Fact label="Batch" value={product.batchNumber} small wide />
                   <Fact label="Fill volume" value={product.fillVolume} />
                   <Fact label="Purity" value={product.purity} />
                 </dl>
@@ -204,15 +214,29 @@ export default function LabResultsModal({ product }: { product: Product }) {
   );
 }
 
-function Fact({ label, value, small }: { label: string; value: string; small?: boolean }) {
+function Fact({
+  label,
+  value,
+  small,
+  wide,
+}: {
+  label: string;
+  value: string;
+  small?: boolean;
+  wide?: boolean;
+}) {
   return (
-    <div className="min-w-0 rounded-[10px] bg-beige px-3 py-3 sm:px-4">
+    <div
+      className={`min-w-0 rounded-[10px] bg-beige px-3 py-3 sm:px-4 ${
+        wide ? "col-span-2 sm:col-span-1" : ""
+      }`}
+    >
       <dt className="text-[10px] font-medium uppercase tracking-[0.08em] text-taupe sm:text-[11px]">
         {label}
       </dt>
       <dd
         className={`mt-1 break-words font-semibold text-espresso ${
-          small ? "text-[12px] sm:text-[14px]" : "text-[14px] sm:text-[16px]"
+          small ? "text-[14px]" : "text-[14px] sm:text-[16px]"
         }`}
       >
         {value}

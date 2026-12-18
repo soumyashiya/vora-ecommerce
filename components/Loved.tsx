@@ -67,7 +67,7 @@ export default function Loved() {
             <span className="serif-italic">Love Vora Labs</span>
           </h2>
 
-          <div className="flex gap-2">
+          <div className="hidden gap-2 sm:flex">
             <ArrowButton label="Previous reviews" onClick={() => scrollBy(-1)}>
               <FiArrowLeft size={16} />
             </ArrowButton>
@@ -79,7 +79,7 @@ export default function Loved() {
 
         <div
           ref={rail}
-          className="snap-rail no-scrollbar -mx-[max(20px,3.2vw)] mt-8 flex gap-5 overflow-x-auto px-[max(20px,3.2vw)] pb-2 lg:mx-0 lg:mt-10 lg:px-0"
+          className="snap-rail no-scrollbar -mx-[max(20px,3.2vw)] mt-6 flex gap-4 sm:mt-8 sm:gap-5 overflow-x-auto px-[max(20px,3.2vw)] pb-2 lg:mx-0 lg:mt-10 lg:px-0"
         >
           {TESTIMONIALS.map((t, i) => (
             <motion.figure
@@ -103,11 +103,17 @@ export default function Loved() {
                 </span>
               </div>
 
-              <blockquote className="mt-4 font-serif text-[17px] leading-[1.3] tracking-display text-espresso">
+              <blockquote className="mt-4 font-serif text-[18px] leading-[1.3] tracking-display text-espresso sm:text-[17px]">
                 &ldquo;{t.quote}&rdquo;
               </blockquote>
-              <figcaption className="label-xs mt-4 text-espresso">
-                {t.name}
+              <figcaption className="mt-auto flex items-center gap-2.5 pt-4">
+                <span
+                  aria-hidden
+                  className="grid h-7 w-7 place-items-center rounded-full bg-beige text-[11px] font-medium text-espresso sm:hidden"
+                >
+                  {t.name.charAt(0)}
+                </span>
+                <span className="label-xs text-espresso">{t.name}</span>
               </figcaption>
             </motion.figure>
           ))}

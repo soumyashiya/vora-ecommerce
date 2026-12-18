@@ -94,8 +94,20 @@ export default async function ProductPage({
               {product.tagline}
             </p>
 
+            {/* Phones: the specs as a tidy label / value card. */}
+            <dl className="mt-5 divide-y divide-sand overflow-hidden rounded-[10px] border border-sand bg-white/40 sm:hidden">
+              {product.specs.map((s) => (
+                <div key={s.label} className="flex items-baseline justify-between gap-4 px-4 py-3">
+                  <dt className="flex-none text-[12px] font-medium uppercase tracking-[0.06em] text-taupe">
+                    {s.label}
+                  </dt>
+                  <dd className="text-right text-[14px] leading-snug text-espresso">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+
             {/* Specification bullets */}
-            <ul className="mt-5 flex flex-col gap-2">
+            <ul className="mt-5 hidden flex-col gap-2 sm:flex">
               {product.specs.map((s) => (
                 <li
                   key={s.label}
@@ -249,9 +261,29 @@ export default async function ProductPage({
             <Stat label="Purity" value={product.purity} />
           </dl>
 
+          {/* Phones: one card per compound instead of a sideways-scrolling
+              table. */}
+          <ul className="mx-auto mt-5 flex max-w-3xl flex-col gap-2.5 sm:hidden">
+            {product.analytes.map((a) => (
+              <li key={a.compound} className="rounded-[10px] bg-cream px-4 py-4">
+                <p className="text-[15px] font-medium text-espresso">{a.compound}</p>
+                <dl className="mt-3 grid grid-cols-2 gap-3">
+                  <div>
+                    <dt className="label-xs text-taupe">Concentration</dt>
+                    <dd className="mt-1 text-[15px] text-espresso">{a.concentration}</dd>
+                  </div>
+                  <div>
+                    <dt className="label-xs text-taupe">Verified content</dt>
+                    <dd className="mt-1 text-[15px] text-espresso">{a.verifiedContent}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+
           {/* The assay table needs 460px of width; below that it scrolls, so
               a fade on the trailing edge says the third column is there. */}
-          <div className="relative mx-auto mt-5 max-w-3xl">
+          <div className="relative mx-auto mt-5 hidden max-w-3xl sm:block">
             <div className="overflow-x-auto rounded-[10px] bg-cream">
               <table className="w-full min-w-[460px] text-left text-[15px]">
                 <thead>

@@ -32,11 +32,14 @@ export default function ProductCard({
   index = 0,
   className,
   sizes = GRID_SIZES,
+  mobileAddButton = false,
 }: {
   product: Product;
   index?: number;
   className?: string;
   sizes?: string;
+  /** Phones: a full-width add-to-cart button under the card (wide rail cards). */
+  mobileAddButton?: boolean;
 }) {
   const { add } = useCart();
   const [added, setAdded] = useState(false);
@@ -68,7 +71,7 @@ export default function ProductCard({
       <div className="relative overflow-hidden rounded-[6px] bg-beige">
         <Link
           href={`/products/${product.slug}`}
-          className="block aspect-[7/8]"
+          className="relative block aspect-[7/8]"
           aria-label={product.name}
         >
           {/* Packshots are 4:5 studio shots with their own backdrop, so they
@@ -83,10 +86,14 @@ export default function ProductCard({
           />
         </Link>
 
-        <div className="pointer-events-none absolute left-2.5 top-2.5 flex origin-top-left scale-[0.85] items-center gap-2 sm:left-4 sm:top-4 sm:scale-100">
-          <span className="badge-float">{product.id}</span>
+        {/* Phones: small badges stacked in the corner so they never crowd
+            the add button; from sm the original row. */}
+        <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1 sm:left-4 sm:top-4 sm:flex-row sm:items-center sm:gap-2">
+          <span className="inline-flex items-center rounded-full bg-cream px-2.5 py-1 text-[10px] font-medium tracking-[0.04em] text-espresso sm:px-4 sm:py-2 sm:text-[12px]">
+            {product.id}
+          </span>
           {product.isNew && (
-            <span className="inline-flex items-center rounded-full bg-chartreuse px-4 py-2 text-[12px] font-medium uppercase tracking-[0.04em] text-espresso">
+            <span className="inline-flex items-center rounded-full bg-chartreuse px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-espresso sm:px-4 sm:py-2 sm:text-[12px] sm:font-medium sm:tracking-[0.04em]">
               New
             </span>
           )}
@@ -125,12 +132,17 @@ export default function ProductCard({
 
       <Link href={`/products/${product.slug}`} className="mt-3 flex min-w-0 flex-col sm:mt-4">
         {/* Attribute pill — the reference uses this slot for variants. */}
-        <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full border border-sand bg-cream py-1 pl-1 pr-2.5 text-[11px] font-light text-espresso sm:gap-2 sm:py-1.5 sm:pl-1.5 sm:pr-3.5 sm:text-[13px]">
-          <span className="h-3 w-3 flex-none rounded-full bg-chartreuse sm:h-[18px] sm:w-[18px]" />
+        {/* Phones: a quiet dot + label line instead of a bordered pill. */}
+        <span className="flex max-w-full items-center gap-1.5 self-start text-[11px] font-light text-clay sm:hidden">
+          <span className="h-2 w-2 flex-none rounded-full bg-chartreuse" />
+          <span className="truncate">{product.category}</span>
+        </span>
+        <span className="hidden max-w-full items-center gap-2 self-start rounded-full border border-sand bg-cream py-1.5 pl-1.5 pr-3.5 text-[13px] font-light text-espresso sm:inline-flex">
+          <span className="h-[18px] w-[18px] flex-none rounded-full bg-chartreuse" />
           <span className="truncate">{product.category}</span>
         </span>
 
-        <h3 className="mt-2.5 font-sans text-[13px] font-semibold uppercase leading-snug tracking-[0.02em] text-espresso sm:mt-3 sm:text-[15px]">
+        <h3 className="mt-1.5 font-sans text-[13px] font-semibold uppercase leading-snug tracking-[0.02em] text-espresso sm:mt-3 sm:text-[15px]">
           {product.name}
         </h3>
 
@@ -142,14 +154,54 @@ export default function ProductCard({
           {product.purity ? (
             <StarRow count={product.purity} label="Verified" />
           ) : (
-            <span className="text-[12px] font-light text-clay sm:text-[13px]">New release</span>
+            <span className="text-[12px] font-medium text-espresso/70 sm:text-[13px] sm:font-light sm:text-clay">
+              <span className="sm:hidden">✦ </span>New release
+            </span>
           )}
-          <span className="text-[14px] text-espresso sm:text-[15px]">
+          {/* With the phone buy row below, the price moves into that row. */}
+          <span
+            className={cn(
+              "text-[14px] text-espresso sm:text-[15px]",
+              mobileAddButton && "hidden sm:inline"
+            )}
+          >
             <span className="font-light text-clay">from </span>
             {product.priceLabel}
           </span>
         </div>
       </Link>
+
+      {/* Phones (rail cards): price and a compact add pill on one row, in a
+          soft panel, rather than a heavy full-width black button. */}
+      {mobileAddButton && (
+        <div className="mt-3.5 flex items-center justify-between gap-3 rounded-full bg-beige py-1.5 pl-5 pr-1.5 sm:hidden">
+          <span className="text-[15px] text-espresso">
+            <span className="text-[12px] font-light text-clay">from </span>
+            <span className="font-semibold">{product.priceLabel}</span>
+          </span>
+          <button
+            type="button"
+            onClick={handleAdd}
+            aria-label={`Add ${product.name} to cart`}
+            className={cn(
+              "flex h-10 flex-none items-center gap-1.5 rounded-full px-4 text-[12px] font-medium uppercase tracking-[0.07em] transition-colors duration-300",
+              added
+                ? "bg-chartreuse text-espresso"
+                : "bg-espresso text-cream active:bg-espresso/85"
+            )}
+          >
+            {added ? (
+              <>
+                <FiCheck size={14} /> Added
+              </>
+            ) : (
+              <>
+                <FiPlus size={14} /> Add
+              </>
+            )}
+          </button>
+        </div>
+      )}
     </motion.article>
   );
 }

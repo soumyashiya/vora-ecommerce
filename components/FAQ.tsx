@@ -15,7 +15,7 @@ export default function FAQ() {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="section-pad border-t border-sand">
+    <section id="faq" className="section-pad">
       <div className="container-x grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-16">
         <div>
           <h2 className="display-3 font-serif text-espresso">Vora Labs FAQs</h2>

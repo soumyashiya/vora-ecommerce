@@ -153,7 +153,9 @@ export default function CheckoutPage() {
       const msg =
         status >= 500
           ? "We couldn’t place your order right now — our order system is having a problem. Your cart is saved; please try again in a few minutes."
-          : err instanceof Error
+          : status === 429
+            ? "Too many order attempts from your connection. Your cart is saved; please wait a few minutes and try again."
+            : err instanceof Error
             ? err.message
             : "Could not place order";
       setError(msg);
