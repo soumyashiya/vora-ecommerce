@@ -3,6 +3,8 @@ import type { InfoContent } from "@/lib/pages";
 import ShopHeader from "@/components/cart/ShopHeader";
 import Footer from "@/components/Footer";
 import { SolidButton, GhostButton } from "@/components/ui/Bits";
+import Reveal, { Stagger, StaggerItem } from "@/components/ui/Reveal";
+import RevealImage from "@/components/motion/RevealImage";
 
 export default function InfoPage({ content }: { content: InfoContent }) {
   // Pick the column count that divides evenly — 6 features sit as 3×2, 4 sit as
@@ -14,21 +16,23 @@ export default function InfoPage({ content }: { content: InfoContent }) {
   const [firstClosing, ...restClosing] = content.closingParagraphs ?? [];
 
   return (
-    <main className="min-h-screen bg-cream">
+    <main className="min-h-svh bg-cream">
       <ShopHeader />
 
       {/* Intro — display heading left, body column right */}
       <section className="pb-[clamp(40px,5vw,72px)] pt-[clamp(40px,5vw,72px)]">
         <div className="container-x">
           <div className="grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-16">
-            <div>
+            {/* Above the fold: CSS entrances, which run from first paint
+                and need no JavaScript, so the hero never flashes empty. */}
+            <div className="enter-up">
               <p className="eyebrow text-clay">{content.eyebrow}</p>
               <h1 className="display-2 mt-5 max-w-[16ch] font-serif text-espresso">
                 {content.title}
               </h1>
             </div>
 
-            <div>
+            <div className="enter-up [--enter-delay:120ms]">
               <p className="text-[17px] font-light leading-relaxed text-clay">
                 {content.lead}
               </p>
@@ -44,8 +48,8 @@ export default function InfoPage({ content }: { content: InfoContent }) {
           </div>
 
           {content.image && (
-            <div
-              className={`relative mt-12 w-full overflow-hidden rounded-[10px] bg-beige lg:mt-16 ${
+            <RevealImage
+              className={`mt-12 w-full rounded-[10px] bg-beige lg:mt-16 ${
                 content.image.wide ? "aspect-[4/3] sm:aspect-[16/7]" : "aspect-[16/9]"
               }`}
             >
@@ -58,7 +62,7 @@ export default function InfoPage({ content }: { content: InfoContent }) {
                 sizes="(max-width: 1440px) 100vw, 1440px"
                 className="object-cover object-center"
               />
-            </div>
+            </RevealImage>
           )}
         </div>
       </section>
@@ -66,7 +70,7 @@ export default function InfoPage({ content }: { content: InfoContent }) {
       {/* Features */}
       <section className="bg-beige py-[clamp(48px,6vw,88px)]">
         <div className="container-x">
-          <div className="max-w-[44ch]">
+          <Reveal className="max-w-[44ch]">
             <h2 className="display-3 font-serif text-espresso">
               {content.featuresTitle}
             </h2>
@@ -75,13 +79,13 @@ export default function InfoPage({ content }: { content: InfoContent }) {
                 {content.featuresIntro}
               </p>
             )}
-          </div>
+          </Reveal>
 
-          <div className={`mt-10 grid gap-5 sm:grid-cols-2 ${featureCols}`}>
+          <Stagger className={`mt-10 grid gap-5 sm:grid-cols-2 ${featureCols}`}>
             {content.features.map((f) => {
               const Icon = f.icon;
               return (
-                <div
+                <StaggerItem
                   key={f.title}
                   className="rounded-[10px] bg-cream p-7 transition-shadow duration-500 hover:shadow-card"
                 >
@@ -94,10 +98,10 @@ export default function InfoPage({ content }: { content: InfoContent }) {
                   <p className="mt-3 text-[15px] font-light leading-relaxed text-clay">
                     {f.body}
                   </p>
-                </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </Stagger>
         </div>
       </section>
 
@@ -105,7 +109,7 @@ export default function InfoPage({ content }: { content: InfoContent }) {
       {firstClosing && (
         <section className="py-[clamp(48px,6vw,88px)]">
           <div className="container-x">
-            <div className="lg:flex lg:items-end lg:justify-between lg:gap-14">
+            <Reveal className="lg:flex lg:items-end lg:justify-between lg:gap-14">
               <div className="max-w-[60ch]">
                 {content.closingTitle ? (
                   <>
@@ -135,7 +139,7 @@ export default function InfoPage({ content }: { content: InfoContent }) {
                 <SolidButton href="/products">Browse compounds</SolidButton>
                 <GhostButton href="/wholesale">Wholesale</GhostButton>
               </div>
-            </div>
+            </Reveal>
 
             <p className="label-xs mt-12 border-t border-sand pt-6 text-[11px] text-taupe">
               {content.kicker}

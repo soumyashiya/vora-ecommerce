@@ -39,7 +39,7 @@ export default function Testimonials() {
               className="flex w-[70vw] flex-none flex-col xs:w-[58vw] sm:w-auto"
             >
               <div className="relative aspect-[3/4] overflow-hidden rounded-[6px] bg-beige">
-                <Image
+                <Image quality={90}
                   src={t.avatar}
                   alt=""
                   fill

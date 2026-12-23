@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import Overlay from "@/components/ui/Overlay";
 import { FiCheck } from "react-icons/fi";
 
 type Props = {
@@ -12,25 +13,16 @@ type Props = {
 
 export default function OrderPlacedModal({ open, orderId, email }: Props) {
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4"
-        >
-          {/* backdrop */}
-          <div className="absolute inset-0 bg-navy/60 backdrop-blur-sm" />
-
-          {/* card */}
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="relative max-h-[94svh] w-full max-w-md overflow-y-auto rounded-t-[18px] border border-sand bg-cream px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-8 text-center shadow-lift sm:rounded-[14px] sm:p-10"
-          >
+    // Confirmation: deliberately not dismissible (no onClose) — the order is
+    // placed and the only ways on are the two actions below.
+    <Overlay
+      open={open}
+      label="Order placed"
+      safeArea={false}
+      backdropClassName="bg-navy/60"
+      className="max-w-md sm:max-w-md sm:rounded-[14px]"
+    >
+          <div className="overflow-y-auto overscroll-contain px-5 pb-[max(24px,var(--safe-bottom))] pt-8 text-center sm:p-10">
             <motion.span
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
@@ -71,9 +63,7 @@ export default function OrderPlacedModal({ open, orderId, email }: Props) {
             <Link href="/track" className="btn-outline mt-3 w-full">
               Track your order
             </Link>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </div>
+    </Overlay>
   );
 }

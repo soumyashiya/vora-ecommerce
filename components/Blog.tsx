@@ -45,7 +45,7 @@ export default function Blog() {
             >
               <Link href="/press-release" className="flex flex-col">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[6px] bg-beige sm:aspect-[3/4]">
-                  <Image
+                  <Image quality={90}
                     src={post.img}
                     alt=""
                     fill

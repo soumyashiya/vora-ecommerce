@@ -70,41 +70,47 @@ function TrackOrder() {
   const order = data?.order;
 
   return (
-    <main className="flex min-h-screen flex-col bg-ivory">
+    <main className="flex min-h-svh flex-col bg-ivory">
       <ShopHeader />
 
       <div
-        className={`container-x flex flex-1 flex-col py-12 lg:py-16 ${
+        className={`container-x flex flex-1 flex-col py-12 max-sm:pb-12 max-sm:pt-8 lg:py-16 ${
           order ? "" : "justify-center"
         }`}
       >
-        <h1 className="font-serif text-4xl text-navy lg:text-5xl">Track your order</h1>
-        <p className="mt-3 text-navy/60">
+        <div className="enter-up">
+        <p className="label-xs mb-3 text-clay sm:hidden">Order status</p>
+        <h1 className="font-serif text-4xl text-navy max-sm:text-[32px] max-sm:leading-[1.06] lg:text-5xl">Track your order</h1>
+        <p className="mt-3 text-navy/60 max-sm:text-[15px]">
           Enter your order number to see its status and details.
         </p>
+        </div>
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
             lookup(query);
           }}
-          className="mt-8 flex max-w-xl gap-2"
+          className="enter-up mt-8 flex max-w-xl gap-2 [--enter-delay:120ms] max-sm:mt-6 max-sm:flex-col max-sm:gap-3"
         >
-          <div className="flex flex-1 items-center rounded-full border border-sand bg-cream px-4 transition-colors focus-within:border-espresso">
+          <div className="flex flex-1 items-center rounded-full border border-sand bg-cream px-4 transition-colors focus-within:border-espresso max-sm:min-h-[52px] max-sm:rounded-[12px]">
             <FiSearch className="text-navy/35" size={18} />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="e.g. ORD-20250101-120000000-ABC123"
+              inputMode="text"
+              autoCapitalize="characters"
+              enterKeyHint="search"
               className="w-full bg-transparent px-3 py-3.5 text-[15px] text-navy outline-none placeholder:text-navy/30"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="btn-solid disabled:opacity-70"
+            className="btn-solid disabled:opacity-70 max-sm:min-h-[52px] max-sm:w-full"
           >
-            {loading ? <FiLoader className="animate-spin" size={18} /> : "Track"}
+            {loading ? <FiLoader className="animate-spin" size={18} /> : <><span className="sm:hidden">Track order</span><span className="hidden sm:inline">Track</span></>}
           </button>
         </form>
 
@@ -118,37 +124,37 @@ function TrackOrder() {
         )}
 
         {!loading && !error && !order && (
-          <div className="mt-14 flex flex-col items-center rounded-[14px] bg-beige px-6 py-16 text-center sm:py-20">
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-beige text-navy/60">
+          <div className="mt-14 flex flex-col items-center rounded-[14px] bg-beige px-6 py-16 text-center max-sm:mt-8 max-sm:items-stretch max-sm:px-5 max-sm:py-6 max-sm:text-left sm:py-20">
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-beige text-navy/60 max-sm:h-11 max-sm:w-11 max-sm:bg-cream">
               <FiPackage size={26} />
             </span>
-            <p className="mt-6 font-serif text-2xl text-navy sm:text-3xl">
+            <p className="mt-6 font-serif text-2xl text-navy max-sm:mt-4 max-sm:text-[22px] sm:text-3xl">
               No order looked up yet
             </p>
-            <p className="mt-2 max-w-sm text-navy/55">
+            <p className="mt-2 max-w-sm text-navy/55 max-sm:text-[14px]">
               Enter the order number from your confirmation email above to see its status,
               items and delivery details.
             </p>
 
-            <div className="mt-10 grid w-full max-w-xl gap-4 border-t border-sand pt-10 sm:grid-cols-3">
-              <div className="flex flex-col items-center gap-2 text-center">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-beige text-navy/70">
+            <div className="mt-10 grid w-full max-w-xl gap-4 border-t border-sand pt-10 max-sm:mt-6 max-sm:gap-0 max-sm:divide-y max-sm:divide-sand max-sm:pt-1 sm:grid-cols-3">
+              <div className="flex flex-col items-center gap-2 text-center max-sm:flex-row max-sm:gap-3 max-sm:py-3.5 max-sm:text-left">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-beige text-navy/70 max-sm:h-9 max-sm:w-9 max-sm:bg-cream">
                   <FiMail size={17} />
                 </span>
                 <p className="text-[13px] text-navy/55">
                   Check your inbox for the confirmation email
                 </p>
               </div>
-              <div className="flex flex-col items-center gap-2 text-center">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-beige text-navy/70">
+              <div className="flex flex-col items-center gap-2 text-center max-sm:flex-row max-sm:gap-3 max-sm:py-3.5 max-sm:text-left">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-beige text-navy/70 max-sm:h-9 max-sm:w-9 max-sm:bg-cream">
                   <FiHash size={17} />
                 </span>
                 <p className="text-[13px] text-navy/55">
                   Order numbers look like ORD-20250101-120000000-ABC123
                 </p>
               </div>
-              <div className="flex flex-col items-center gap-2 text-center">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-beige text-navy/70">
+              <div className="flex flex-col items-center gap-2 text-center max-sm:flex-row max-sm:gap-3 max-sm:py-3.5 max-sm:text-left">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-beige text-navy/70 max-sm:h-9 max-sm:w-9 max-sm:bg-cream">
                   <FiUser size={17} />
                 </span>
                 <p className="text-[13px] text-navy/55">
@@ -174,13 +180,13 @@ function TrackOrder() {
           >
             {/* Left: status + items */}
             <div className="flex flex-col gap-6">
-              <section className="rounded-[14px] border border-sand bg-cream p-7 sm:p-8">
+              <section className="card-pad rounded-card border border-sand bg-cream">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="text-[13px] uppercase tracking-wider text-navy/50">
                       Order
                     </p>
-                    <p className="mt-1 font-serif text-2xl text-navy">
+                    <p className="mt-1 break-all font-serif text-2xl text-navy max-sm:text-[20px]">
                       {order.order_number}
                     </p>
                     <p className="mt-1 text-[13px] text-navy/55">
@@ -195,7 +201,7 @@ function TrackOrder() {
 
                 <div className="my-6 h-px bg-sand" />
 
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-4 max-sm:grid-cols-2 sm:grid-cols-3">
                   <div>
                     <p className="text-[13px] text-navy/50">Payment</p>
                     <div className="mt-1">
@@ -222,7 +228,7 @@ function TrackOrder() {
               </section>
 
               {data.items.length > 0 && (
-                <section className="rounded-[14px] border border-sand bg-cream p-7 sm:p-8">
+                <section className="card-pad rounded-card border border-sand bg-cream">
                   <h2 className="font-serif text-2xl text-navy">Items</h2>
                   <div className="mt-5 flex flex-col divide-y divide-sand">
                     {data.items.map((it) => (
@@ -245,7 +251,7 @@ function TrackOrder() {
 
             {/* Right: customer + shipping + totals */}
             <aside className="flex flex-col gap-6">
-              <section className="rounded-[14px] border border-sand bg-cream p-7 sm:p-8">
+              <section className="card-pad rounded-card border border-sand bg-cream">
                 <h2 className="font-serif text-2xl text-navy">Summary</h2>
                 <dl className="mt-5 space-y-3 text-[15px]">
                   <div className="flex justify-between">
@@ -271,7 +277,7 @@ function TrackOrder() {
                 </dl>
               </section>
 
-              <section className="rounded-[14px] border border-sand bg-cream p-7 sm:p-8">
+              <section className="card-pad rounded-card border border-sand bg-cream">
                 <h2 className="font-serif text-2xl text-navy">Billing to</h2>
                 <div className="mt-4 space-y-1 text-[15px] text-navy/75">
                   <p className="text-navy">{order.customer_name}</p>

@@ -73,7 +73,7 @@ export default function AppDownload() {
             transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-[28px]"
           >
-            <Image
+            <Image quality={90}
               src={IMG.app}
               alt="Vora Labs research platform shown on a mobile device"
               fill

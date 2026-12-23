@@ -209,7 +209,7 @@ export default function AboutContent() {
       <section className="container-x flex flex-col gap-4">
         <motion.div
           {...fadeUp}
-          className="sticky top-[40px] grid aspect-[5/6] place-items-end justify-items-center overflow-hidden sm:place-items-center rounded-[12px] bg-espresso sm:aspect-[16/10] lg:aspect-[15/8]"
+          className="sticky top-[calc(var(--chrome-h)+12px)] grid aspect-[5/6] place-items-end justify-items-center overflow-hidden sm:place-items-center rounded-[12px] bg-espresso sm:aspect-[16/10] lg:aspect-[15/8]"
         >
           <Image
             src="/new-images/bpc/Woman Holding Alluvi Carton and Pen.webp"
@@ -236,7 +236,7 @@ export default function AboutContent() {
             <motion.article
               key={m.name}
               {...fadeUp}
-              className="sticky top-[40px] overflow-hidden rounded-[12px] bg-beige shadow-[0_-24px_48px_-32px_rgba(33,24,14,0.45)] lg:aspect-[15/8]"
+              className="sticky top-[calc(var(--chrome-h)+12px)] overflow-hidden rounded-[12px] bg-beige shadow-[0_-24px_48px_-32px_rgba(33,24,14,0.45)] lg:aspect-[15/8]"
             >
               {/* Photo fills the far ~62% and melts into the beige ground,
                   leaving a clean field for the copy. */}
@@ -313,7 +313,7 @@ export default function AboutContent() {
                 </span>
               </div>
               <div className="relative mt-4 aspect-[4/3] overflow-hidden rounded-[8px] bg-sand">
-                <Image
+                <Image quality={90}
                   src={STEP_IMAGES[i % STEP_IMAGES.length]}
                   alt=""
                   fill
@@ -351,7 +351,7 @@ export default function AboutContent() {
             >
               <Link href="/press-release" className="group flex flex-col">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[8px] bg-beige">
-                  <Image
+                  <Image quality={90}
                     src={post.img}
                     alt=""
                     fill

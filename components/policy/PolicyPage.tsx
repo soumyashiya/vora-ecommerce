@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { PolicyContent } from "@/lib/policies";
 import ShopHeader from "@/components/cart/ShopHeader";
 import Footer from "@/components/Footer";
+import ScrollProgress from "@/components/motion/ScrollProgress";
 
 const OTHER_POLICIES = [
   { label: "Press Release", href: "/press-release" },
@@ -13,21 +14,25 @@ const OTHER_POLICIES = [
 
 export default function PolicyPage({ content }: { content: PolicyContent }) {
   return (
-    <main className="min-h-screen bg-cream">
+    <main className="min-h-svh bg-cream">
       <ShopHeader />
+      {/* Long documents: a reading-progress hairline across the top. */}
+      <ScrollProgress />
 
       <section className="pb-20 pt-[clamp(40px,5vw,72px)]">
         <div className="container-x">
           <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1fr_260px] lg:gap-20">
             {/* Document */}
             <article className="min-w-0 max-w-[70ch]">
-              <p className="eyebrow text-clay">{content.eyebrow}</p>
-              <h1 className="display-2 mt-5 font-serif text-espresso">
-                {content.title}
-              </h1>
-              <p className="label-xs mt-4 text-taupe">
-                Last updated {content.updated}
-              </p>
+              <div className="enter-up">
+                <p className="eyebrow text-clay">{content.eyebrow}</p>
+                <h1 className="display-2 mt-5 font-serif text-espresso">
+                  {content.title}
+                </h1>
+                <p className="label-xs mt-4 text-taupe">
+                  Last updated {content.updated}
+                </p>
+              </div>
 
               {content.intro && (
                 <p className="mt-8 text-[17px] font-light leading-relaxed text-clay">
@@ -80,7 +85,7 @@ export default function PolicyPage({ content }: { content: PolicyContent }) {
             </article>
 
             {/* Rail */}
-            <aside className="lg:sticky lg:top-[82px] lg:self-start">
+            <aside className="lg:sticky lg:top-[calc(var(--chrome-h)+16px)] lg:self-start">
               <p className="label-xs text-taupe">Legal &amp; policies</p>
               <ul className="mt-5 flex flex-col gap-1 border-t border-sand pt-4">
                 {OTHER_POLICIES.map((p) => {
@@ -90,7 +95,7 @@ export default function PolicyPage({ content }: { content: PolicyContent }) {
                       <Link
                         href={p.href}
                         aria-current={isCurrent ? "page" : undefined}
-                        className={`block py-2 text-[15px] transition-colors ${
+                        className={`tap-pad block py-2.5 text-[15px] transition-colors ${
                           isCurrent
                             ? "font-medium text-espresso"
                             : "font-light text-clay hover:text-espresso"
@@ -112,7 +117,7 @@ export default function PolicyPage({ content }: { content: PolicyContent }) {
                 </p>
                 <a
                   href="mailto:support@voralabs.com"
-                  className="mt-4 inline-block text-[15px] text-espresso underline underline-offset-4"
+                  className="tap-pad mt-4 inline-block text-[15px] text-espresso underline underline-offset-4"
                 >
                   support@voralabs.com
                 </a>

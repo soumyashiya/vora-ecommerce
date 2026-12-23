@@ -31,6 +31,109 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* ---- layout foundation ----------------------------------------------
+     One source of truth for gutters, rhythm, radii and touch sizes. Every
+     value below is the one the desktop layout already used; the phone
+     overrides further down (max-width: 639px) are the only place the
+     numbers change, so ≥640px renders exactly as before. */
+
+  /* Breakpoints (Tailwind screens): xs 480 · sm 640 · md 768 · lg 1024 ·
+     xl 1280 · 2xl 1536. Phone-only rules key off max-width: 639px. */
+
+  /* Safe areas (viewport-fit=cover is set in app/layout.tsx). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Containers */
+  --container-max: 1440px;
+  --container-prose: 860px;
+  --container-narrow: 1120px;
+  --gutter: clamp(20px, 3.2vw, 44px);
+  /* Edge-to-edge swipe rails pull out to the screen edge by this much. */
+  --rail-bleed: max(20px, 3.2vw);
+
+  /* Vertical rhythm */
+  --section-y: clamp(56px, 6.5vw, 104px);
+  --section-y-sm: clamp(40px, 4.5vw, 72px);
+  --stack-xs: 8px;
+  --stack-sm: 12px;
+  --stack-md: 20px;
+  --stack-lg: 32px;
+  --stack-xl: 48px;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-card: 14px;
+  --radius-sheet: 20px;
+  --radius-pill: 999px;
+
+  /* Controls */
+  --tap: 44px;
+  --btn-pad-y: 15px;
+  --btn-pad-x: 32px;
+  --btn-min-h: 44px;
+  --btn-sm-min-h: 36px;
+  --field-min-h: 48px;
+  --icon-btn: 40px;
+
+  /* Navigation */
+  --header-h: 58px;
+  --nav-icon: 40px;
+  /* Total sticky chrome: announcement strip (sm:h-8 = 32px) + header. The
+     phone override below swaps in the taller two-line strip and the notch
+     inset. Sticky offsets, scroll margins and anchor maths derive from this
+     instead of hardcoding 82/90/112px. */
+  --chrome-h: calc(var(--header-h) + 32px);
+
+  /* Display type scale (fluid; see .display-*) */
+  --display-1: clamp(2.75rem, 5.6vw, 5rem);
+  --display-1-sm: clamp(2.375rem, 4.6vw, 4rem);
+  --display-2: clamp(2.125rem, 3.9vw, 3.5rem);
+  --display-2-sm: clamp(1.875rem, 3vw, 2.75rem);
+  --display-3: clamp(1.625rem, 2.6vw, 2.5rem);
+  --display-4: clamp(1.375rem, 1.9vw, 2rem);
+  --display-1-lh: 1.08;
+  --display-2-lh: 1;
+  --display-2-sm-lh: 1.06;
+  --lead: clamp(1rem, 1.1vw, 1.125rem);
+}
+
+/* Phones: the only place the foundation values change. */
+@media (max-width: 639px) {
+  :root {
+    /* Tighter rhythm — 56px a side stacked up to 112px between sections. */
+    --section-y: 48px;
+    --section-y-sm: 36px;
+
+    /* Full-height, thumb-sized controls. Horizontal padding drops so the
+       nowrap labels fit two-up buttons on a 360px screen. */
+    --btn-min-h: 48px;
+    --btn-pad-x: 24px;
+    --btn-sm-min-h: 44px;
+    --icon-btn: 44px;
+    --nav-icon: 44px;
+    /* Two-line announcement strip (h-11 = 44px) plus the notch inset the
+       header adds via pt-safe. */
+    --chrome-h: calc(var(--header-h) + 44px + var(--safe-top));
+
+    /* A stepped phone scale (≈1.2 ratio) instead of each clamp() bottoming
+       out at a slightly different, often oversized, minimum. */
+    --display-1: clamp(2.375rem, 10.2vw, 2.75rem);
+    --display-1-sm: clamp(2rem, 8.4vw, 2.6rem);
+    --display-2: clamp(1.875rem, 8.6vw, 2.125rem);
+    --display-2-sm: clamp(1.75rem, 7.6vw, 1.875rem);
+    --display-3: clamp(1.5rem, 6.4vw, 1.625rem);
+    --display-4: clamp(1.25rem, 5.4vw, 1.375rem);
+    --display-1-lh: 1.06;
+    --display-2-lh: 1.04;
+    --display-2-sm-lh: 1.08;
+    --lead: 1rem;
+  }
 }
 
 * {
@@ -40,6 +143,8 @@
 
 html {
   scroll-behavior: auto;
+  /* Cream behind everything, so overscroll and page fades never show white. */
+  background-color: var(--cream);
 }
 
 html.lenis,
@@ -117,21 +222,40 @@ body {
   dt {
     overflow-wrap: break-word;
   }
+
+  /* Keyboard focus ring, themed from the palette. currentColor keeps it
+     espresso on cream and cream on espresso without per-surface rules.
+     Mouse/touch focus never shows it, and the boxed/underlined fields keep
+     their own border treatment (their outline: none wins in the components
+     layer). */
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
 }
 
 @layer components {
   .container-x {
     width: 100%;
-    max-width: 1440px;
+    max-width: var(--container-max);
     margin-inline: auto;
-    padding-left: max(clamp(20px, 3.2vw, 44px), env(safe-area-inset-left));
-    padding-right: max(clamp(20px, 3.2vw, 44px), env(safe-area-inset-right));
+    padding-left: max(var(--gutter), var(--safe-left));
+    padding-right: max(var(--gutter), var(--safe-right));
+  }
+
+  /* Mid-width rail for forms, checkout summaries and centred feature rows */
+  .container-narrow {
+    width: 100%;
+    max-width: var(--container-narrow);
+    margin-inline: auto;
+    padding-left: max(var(--gutter), var(--safe-left));
+    padding-right: max(var(--gutter), var(--safe-right));
   }
 
   /* Narrower rail for long-form reading pages (policies, articles) */
   .container-prose {
     width: 100%;
-    max-width: 860px;
+    max-width: var(--container-prose);
     margin-inline: auto;
     padding-left: max(clamp(20px, 5vw, 44px), env(safe-area-inset-left));
     padding-right: max(clamp(20px, 5vw, 44px), env(safe-area-inset-right));
@@ -168,7 +292,8 @@ body {
     justify-content: center;
     gap: 10px;
     border-radius: 999px;
-    padding: 15px 32px;
+    padding: var(--btn-pad-y) var(--btn-pad-x);
+    min-height: var(--btn-min-h);
     font-size: 14px;
     font-weight: 500;
     line-height: 1;
@@ -191,7 +316,8 @@ body {
     border: 1px solid rgba(33, 24, 14, 0.35);
     background: var(--cream);
     color: var(--espresso);
-    padding: 15px 32px;
+    padding: var(--btn-pad-y) var(--btn-pad-x);
+    min-height: var(--btn-min-h);
     font-size: 14px;
     font-weight: 500;
     line-height: 1;
@@ -219,7 +345,8 @@ body {
     border: 1px solid var(--espresso);
     background: var(--espresso);
     color: var(--cream);
-    padding: 15px 32px;
+    padding: var(--btn-pad-y) var(--btn-pad-x);
+    min-height: var(--btn-min-h);
     font-size: 14px;
     font-weight: 500;
     line-height: 1;
@@ -245,7 +372,8 @@ body {
     border: 1px solid var(--chartreuse);
     background: var(--chartreuse);
     color: var(--espresso);
-    padding: 15px 32px;
+    padding: var(--btn-pad-y) var(--btn-pad-x);
+    min-height: var(--btn-min-h);
     font-size: 14px;
     font-weight: 500;
     line-height: 1;
@@ -268,7 +396,8 @@ body {
     border: 1px solid rgba(255, 253, 245, 0.55);
     background: transparent;
     color: var(--cream);
-    padding: 15px 32px;
+    padding: var(--btn-pad-y) var(--btn-pad-x);
+    min-height: var(--btn-min-h);
     font-size: 14px;
     font-weight: 500;
     line-height: 1;
@@ -286,6 +415,7 @@ body {
 
   .btn-sm {
     padding: 11px 22px;
+    min-height: var(--btn-sm-min-h);
     font-size: 12px;
   }
 
@@ -303,9 +433,9 @@ body {
   .icon-btn {
     display: inline-grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 999px;
+    width: var(--icon-btn);
+    height: var(--icon-btn);
+    border-radius: var(--radius-pill);
     border: 1px solid var(--sand-line);
     background: var(--cream);
     color: var(--espresso);
@@ -358,14 +488,32 @@ body {
 
   /* ---- surfaces ------------------------------------------------------ */
   .card {
-    border-radius: 14px;
+    border-radius: var(--radius-card);
     background: var(--cream);
     border: 1px solid var(--sand-line);
   }
 
   .panel {
-    border-radius: 14px;
+    border-radius: var(--radius-card);
     background: var(--sand);
+  }
+
+  /* Stepped card padding: 20 → 24 → 32. The cart page proved this ramp
+     (p-5 xs:p-6 sm:p-8); this is the shared form of it so form/summary
+     cards stop hand-rolling p-7. ≥640px is 32px, exactly what the funnel
+     cards already render on desktop. */
+  .card-pad {
+    padding: 20px;
+  }
+  @media (min-width: 480px) {
+    .card-pad {
+      padding: 24px;
+    }
+  }
+  @media (min-width: 640px) {
+    .card-pad {
+      padding: 32px;
+    }
   }
 
   /* Underlined section tab, as used on the category switcher */
@@ -418,7 +566,8 @@ body {
   /* Boxed input for forms (auth, checkout) */
   .field-box {
     width: 100%;
-    border-radius: 8px;
+    min-height: var(--field-min-h);
+    border-radius: var(--radius-sm);
     border: 1px solid var(--sand-line);
     background: var(--cream);
     padding: 14px 16px;
@@ -433,53 +582,63 @@ body {
   .field-box:focus {
     border-color: var(--espresso);
   }
+
+  /* Phones: 16px inputs stop iOS Safari zooming the page on focus. */
+  @media (max-width: 639px) {
+    .field-box,
+    .field-line {
+      font-size: 16px;
+    }
+  }
 }
 
 /* ---- section rhythm ---------------------------------------------------- */
 .section-pad {
-  padding-block: clamp(56px, 6.5vw, 104px);
+  padding-block: var(--section-y);
 }
 .section-pad-sm {
-  padding-block: clamp(40px, 4.5vw, 72px);
+  padding-block: var(--section-y-sm);
 }
 
 /* ---- display type ------------------------------------------------------ */
 /* Reference scale at 1440px: 80 / 56 / 40 / 32 / 24, line-height 0.98–1.15,
    tracking -0.03em throughout. */
 .display-1 {
-  font-size: clamp(2.75rem, 5.6vw, 5rem);
-  line-height: 1.08;
+  font-size: var(--display-1);
+  line-height: var(--display-1-lh);
   letter-spacing: -0.03em;
 }
 .display-1-sm {
-  font-size: clamp(2.375rem, 4.6vw, 4rem);
+  font-size: var(--display-1-sm);
   line-height: 1.08;
   letter-spacing: -0.03em;
 }
 .display-2 {
-  font-size: clamp(2.125rem, 3.9vw, 3.5rem);
-  line-height: 1.0;
+  font-size: var(--display-2);
+  line-height: var(--display-2-lh);
   letter-spacing: -0.03em;
 }
 .display-2-sm {
-  font-size: clamp(1.875rem, 3vw, 2.75rem);
-  line-height: 1.06;
+  font-size: var(--display-2-sm);
+  line-height: var(--display-2-sm-lh);
   letter-spacing: -0.03em;
 }
 .display-3 {
-  font-size: clamp(1.625rem, 2.6vw, 2.5rem);
+  font-size: var(--display-3);
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 .display-4 {
-  font-size: clamp(1.375rem, 1.9vw, 2rem);
+  font-size: var(--display-4);
   line-height: 1.12;
   letter-spacing: -0.03em;
 }
 
-@media (max-width: 640px) {
+/* Keyed to the same 639px boundary as the foundation overrides above so
+   there is no 1px dead zone at exactly 640px. */
+@media (max-width: 639px) {
+  /* Size comes from --display-1-sm; only the leading opens up here. */
   .display-1-sm {
-    font-size: clamp(2rem, 8.4vw, 2.6rem);
     line-height: 1.1;
   }
 }
@@ -493,7 +652,7 @@ body {
 
 /* Lead paragraph under a display heading */
 .lead {
-  font-size: clamp(1rem, 1.1vw, 1.125rem);
+  font-size: var(--lead);
   font-weight: 400;
   line-height: 1.5;
   color: var(--clay);
@@ -543,7 +702,7 @@ body {
 .snap-rail {
   scroll-snap-type: x mandatory;
   /* Keep snapped cards aligned with the page gutter instead of the edge. */
-  scroll-padding-inline: max(20px, 3.2vw);
+  scroll-padding-inline: var(--rail-bleed);
 }
 @media (min-width: 1024px) {
   .snap-rail {
@@ -605,5 +764,133 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Shared responsive utilities
+   Additive helpers built on the foundation tokens. They sit in the utilities
+   layer so Tailwind variants work on them (e.g. `lg:rail-bleed-none`).
+--------------------------------------------------------------------------- */
+@layer utilities {
+  /* Swipe rails: pull a scroller out to the screen edges while its first
+     card stays on the page gutter. Pair with `.snap-rail`. */
+  .rail-bleed {
+    margin-inline: calc(var(--rail-bleed) * -1);
+    padding-inline: var(--rail-bleed);
+  }
+  .rail-bleed-none {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  /* Section rhythm as margins, for blocks that sit inside a padded section */
+  .section-mt {
+    margin-top: var(--section-y);
+  }
+  .section-mb {
+    margin-bottom: var(--section-y);
+  }
+
+  /* Vertical stacks on the shared spacing steps */
+  .stack-xs { display: flex; flex-direction: column; gap: var(--stack-xs); }
+  .stack-sm { display: flex; flex-direction: column; gap: var(--stack-sm); }
+  .stack-md { display: flex; flex-direction: column; gap: var(--stack-md); }
+  .stack-lg { display: flex; flex-direction: column; gap: var(--stack-lg); }
+  .stack-xl { display: flex; flex-direction: column; gap: var(--stack-xl); }
+
+  /* Card grids: 1 column on phones → 2 from xs → 3 from md → 4 from xl.
+     `grid-cards-3` stops at three. Gaps follow the phone/desktop steps. */
+  .grid-cards,
+  .grid-cards-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  @media (min-width: 480px) {
+    .grid-cards,
+    .grid-cards-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 768px) {
+    .grid-cards,
+    .grid-cards-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .grid-cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  /* Fluid grid: as many columns as fit at --grid-min (default 260px). */
+  .grid-auto {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--grid-min, 260px), 100%), 1fr)
+    );
+    gap: 16px;
+  }
+  @media (min-width: 768px) {
+    .grid-auto {
+      gap: 24px;
+    }
+  }
+
+  /* Safe-area padding — resolves to 0 on devices without insets. The
+     `-x` forms keep at least the named value. */
+  .pt-safe { padding-top: var(--safe-top); }
+  .pb-safe { padding-bottom: var(--safe-bottom); }
+  .pl-safe { padding-left: var(--safe-left); }
+  .pr-safe { padding-right: var(--safe-right); }
+  .pb-safe-4 { padding-bottom: max(1rem, var(--safe-bottom)); }
+  .pb-safe-6 { padding-bottom: max(1.5rem, var(--safe-bottom)); }
+  .pb-safe-8 { padding-bottom: max(2rem, var(--safe-bottom)); }
+  .bottom-safe-4 { bottom: max(1rem, var(--safe-bottom)); }
+
+  /* Fixed bottom bars: reserve their height plus the home-indicator inset. */
+  .h-bottom-bar { height: calc(72px + var(--safe-bottom)); }
+
+  /* Minimum touch target without changing the visual size */
+  .tap-target {
+    min-width: var(--tap);
+    min-height: var(--tap);
+  }
+
+  /* Full-height-minus-header blocks (`top-header` comes from the spacing
+     scale in tailwind.config.ts) */
+  .min-h-screen-header { min-height: calc(100svh - var(--header-h)); }
+
+  /* Long words and tokens in narrow columns */
+  .text-balance-safe {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ---- entrances --------------------------------------------------------
+   Above-the-fold copy uses a CSS entrance rather than a JS one: it starts
+   with the first paint, needs no hydration, and so never shows an empty
+   hero while scripts load. Stagger with --enter-delay. */
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.enter-up {
+  animation: enter-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter-up {
+    animation: none;
   }
 }

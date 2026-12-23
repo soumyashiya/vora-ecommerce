@@ -11,6 +11,7 @@ import AddToCart from "@/components/cart/AddToCart";
 import LabResultsModal from "@/components/cart/LabResultsModal";
 import ProductInfoTabs from "@/components/cart/ProductInfoTabs";
 import JanoshikReportModal from "@/components/cart/JanoshikReportModal";
+import Disclosure from "@/components/motion/Disclosure";
 import { StarRow } from "@/components/ui/Bits";
 import Footer from "@/components/Footer";
 
@@ -49,11 +50,11 @@ export default async function ProductPage({
   const related = relatedProducts(slug);
 
   return (
-    <main className="min-h-screen bg-cream">
+    <main className="min-h-svh bg-cream">
       <ShopHeader />
 
-      <div className="container-x pb-20 pt-8 lg:pt-10">
-        <nav className="mb-7 flex items-center gap-2 text-[12px] uppercase tracking-[0.06em] text-taupe">
+      <div className="container-x pb-20 pt-8 max-sm:pt-4 lg:pt-10">
+        <nav className="mb-7 flex items-center gap-2 text-[12px] uppercase tracking-[0.06em] text-taupe max-sm:hidden">
           <Link href="/" className="tap-pad transition-colors hover:text-espresso">
             Home
           </Link>
@@ -68,7 +69,7 @@ export default async function ProductPage({
           <span className="text-clay">{product.name}</span>
         </nav>
 
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_minmax(360px,420px)] lg:items-start lg:gap-14">
+        <div className="grid grid-cols-1 gap-10 max-sm:gap-4 lg:grid-cols-[1fr_minmax(360px,420px)] lg:items-start lg:gap-14">
           {/* ---------------- Gallery ---------------- */}
           <ProductGallery
             images={product.gallery}
@@ -77,25 +78,49 @@ export default async function ProductPage({
           />
 
           {/* ---------------- Buy panel ---------------- */}
-          <div className="flex flex-col lg:sticky lg:top-[82px]">
+          <div className="flex flex-col lg:sticky lg:top-[calc(var(--chrome-h)+16px)]">
             {product.purity && (
               <StarRow count={product.purity} label="HPLC verified" />
             )}
 
-            <h1 className="mt-4 font-sans text-[clamp(1.375rem,2.2vw,1.75rem)] font-bold uppercase leading-[1.15] tracking-[0.01em] text-espresso">
+            <h1 className="mt-4 font-sans text-[clamp(1.375rem,2.2vw,1.75rem)] font-bold uppercase leading-[1.15] tracking-[0.01em] text-espresso max-sm:mt-3 max-sm:text-[22px]">
               {product.name}
             </h1>
 
-            <p className="mt-2 text-[20px] font-medium text-espresso">
-              {product.priceLabel}
-            </p>
+            <div className="mt-2 flex items-center justify-between gap-3 max-sm:mt-3 max-sm:items-start">
+              <div>
+              <p className="text-[20px] font-medium text-espresso max-sm:text-[28px] max-sm:font-semibold max-sm:leading-none">
+                {product.priceLabel}
+              </p>
+              <p className="mt-1.5 text-[12px] text-taupe sm:hidden">
+                Single unit{product.fillVolume ? ` · ${product.fillVolume} fill` : ""}
+              </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-chartreuse/35 px-3 py-1 text-[12px] font-medium text-espresso sm:hidden">
+                <FiCheck size={12} aria-hidden />
+                {product.purity ? "COA included" : "Pre-filled pen"}
+              </span>
+            </div>
 
-            <p className="mt-3 text-[16px] font-medium leading-relaxed text-espresso">
+            <p className="mt-3 text-[16px] font-medium leading-relaxed text-espresso max-sm:hidden">
               {product.tagline}
             </p>
 
-            {/* Phones: the specs as a tidy label / value card. */}
-            <dl className="mt-5 divide-y divide-sand overflow-hidden rounded-[10px] border border-sand bg-white/40 sm:hidden">
+            {/* Phones: the specs folded into one tidy accordion below the buy
+                button, so price and Add to cart sit right under the photo. */}
+            <Disclosure
+              className="order-3 mt-6 overflow-hidden rounded-[12px] border border-sand bg-white/40 sm:hidden"
+              summaryClassName="min-h-[52px] px-4 text-[14px] font-semibold text-espresso"
+              iconClassName="text-clay"
+              summary="Specifications"
+            >
+            <dl className="divide-y divide-sand border-t border-sand">
+              {product.batchNumber && (
+                <div className="flex items-baseline justify-between gap-4 px-4 py-3">
+                  <dt className="flex-none text-[12px] font-medium uppercase tracking-[0.06em] text-taupe">Batch</dt>
+                  <dd className="text-right text-[14px] leading-snug text-espresso">{product.batchNumber}</dd>
+                </div>
+              )}
               {product.specs.map((s) => (
                 <div key={s.label} className="flex items-baseline justify-between gap-4 px-4 py-3">
                   <dt className="flex-none text-[12px] font-medium uppercase tracking-[0.06em] text-taupe">
@@ -105,6 +130,7 @@ export default async function ProductPage({
                 </div>
               ))}
             </dl>
+            </Disclosure>
 
             {/* Specification bullets */}
             <ul className="mt-5 hidden flex-col gap-2 sm:flex">
@@ -124,11 +150,11 @@ export default async function ProductPage({
             </ul>
 
             {/* Purchase block */}
-            <h2 className="mt-9 border-b border-sand pb-3 font-serif text-[22px] tracking-display text-espresso">
+            <h2 className="mt-9 border-b border-sand pb-3 font-serif text-[22px] tracking-display text-espresso max-sm:hidden">
               Start your order
             </h2>
 
-            <div className="mt-5 overflow-hidden rounded-[10px] border border-espresso">
+            <div className="mt-5 overflow-hidden rounded-[10px] border border-espresso max-sm:hidden">
               <p className="label-xs bg-espresso py-2.5 text-center text-cream">
                 {product.purity
                   ? "Verified batch · COA included"
@@ -163,16 +189,16 @@ export default async function ProductPage({
               </div>
             </div>
 
-            <div className="mt-5">
+            <div className="mt-5 max-sm:order-1">
               <AddToCart product={product} />
             </div>
 
-            <p className="label-xs mt-4 text-[11px] leading-relaxed text-taupe">
+            <p className="label-xs mt-4 text-[11px] leading-relaxed text-taupe max-sm:order-2 max-sm:text-center max-sm:text-[10px]">
               For research use only — not for human or veterinary use
             </p>
 
             {product.janoshikUrl ? (
-              <div className="mt-6">
+              <div className="mt-6 max-sm:order-4 max-sm:mt-3">
                 <JanoshikReportModal
                   reportUrl={product.janoshikUrl}
                   productName={product.name}
@@ -192,12 +218,22 @@ export default async function ProductPage({
         <section className="mt-14 grid grid-cols-1 gap-10 sm:mt-20 lg:mt-28 lg:grid-cols-2 lg:gap-16">
           <div>
             <h2 className="display-3 font-serif text-espresso">
-              About This Vora Labs Compound
+              <span className="sm:hidden">About this compound</span>
+              <span className="hidden sm:inline">About This Vora Labs Compound</span>
             </h2>
-            <p className="mt-5 text-[16px] font-light leading-relaxed text-clay">
+            {/* Phones: description trimmed to a few lines with a Read more toggle
+                (CSS only, so this stays a server component). */}
+            <input type="checkbox" id="pdp-desc-more" className="peer sr-only" />
+            <p className="mt-5 text-[16px] font-light leading-relaxed text-clay max-sm:line-clamp-3 max-sm:text-[15px] peer-checked:max-sm:line-clamp-none">
               {product.description}
             </p>
-            <p className="mt-6 rounded-[10px] bg-beige px-5 py-4 text-[14px] font-light leading-relaxed text-clay">
+            <label
+              htmlFor="pdp-desc-more"
+              className="mt-2 inline-flex min-h-[44px] cursor-pointer items-center text-[14px] font-semibold text-espresso underline underline-offset-4 peer-checked:hidden sm:hidden"
+            >
+              Read more
+            </label>
+            <p className="mt-6 rounded-[10px] bg-beige px-5 py-4 text-[14px] font-light leading-relaxed text-clay max-sm:mt-4 max-sm:px-4 max-sm:py-3 max-sm:text-[12.5px]">
               <span className="font-medium text-espresso">
                 Research use disclaimer:
               </span>{" "}
@@ -348,7 +384,7 @@ export default async function ProductPage({
                 className={`group ${i === 2 ? "hidden lg:block" : ""}`}
               >
                 <div className="relative aspect-square overflow-hidden rounded-[6px] bg-beige">
-                  <Image
+                  <Image quality={90}
                     src={p.image}
                     alt={p.name}
                     fill

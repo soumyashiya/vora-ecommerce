@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   FiArrowRight,
   FiCheck,
@@ -14,8 +13,7 @@ import {
   FiX,
 } from "react-icons/fi";
 import { COMPLIANCE } from "@/lib/data";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
+import Overlay from "@/components/ui/Overlay";
 
 /** Bump the suffix to show the panel again to people who dismissed the last one. */
 const STORAGE_KEY = "vora-partner-notice-v1";
@@ -66,12 +64,6 @@ const PANEL_IMAGE = "/new-images/bpc/Luxury cream carton and capped pen-3 (1).we
 export default function PartnerModal() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  // The global reduced-motion rule only reaches CSS transitions; these are
-  // JS-driven, so the panel has to opt out itself.
-  const stillness = useReducedMotion();
-  const panelRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const restoreTo = useRef<HTMLElement | null>(null);
 
   const dismiss = useCallback(() => {
     setOpen(false);
@@ -96,74 +88,24 @@ export default function PartnerModal() {
     return () => clearTimeout(t);
   }, [pathname]);
 
-  // Escape to close, Tab kept inside the panel, scroll locked behind it.
-  useEffect(() => {
-    if (!open) return;
-    restoreTo.current = document.activeElement as HTMLElement | null;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    // Move focus into the dialog without landing it on a control — a ring
-    // around the close button is a poor first thing to look at.
-    panelRef.current?.focus();
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        dismiss();
-        return;
-      }
-      if (e.key !== "Tab" || !panelRef.current) return;
-      const focusable = panelRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-      restoreTo.current?.focus?.();
-    };
-  }, [open, dismiss]);
-
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="partner-overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.35, ease: EASE }}
-          onClick={dismiss}
-          className="fixed inset-0 z-[120] flex items-end justify-center bg-espresso/70 backdrop-blur-[3px] sm:grid sm:place-items-center sm:p-6"
-        >
-          <motion.div
-            ref={panelRef}
-            key="partner-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="partner-modal-heading"
-            tabIndex={-1}
-            initial={stillness ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={stillness ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.99 }}
-            transition={{ duration: stillness ? 0.2 : 0.55, ease: EASE }}
-            onClick={(e) => e.stopPropagation()}
-            // The capped row matters: without it the grid track sizes to the
-            // copy, outgrows max-h on a short laptop window and the panel
-            // clips the compliance line instead of letting the column scroll.
-            className="relative flex max-h-[94svh] w-full max-w-[1040px] flex-col overflow-hidden rounded-t-[20px] bg-espresso sm:max-h-[92svh] sm:rounded-[14px] shadow-lift outline-none lg:grid lg:max-h-[88svh] lg:grid-cols-[0.82fr_1fr] lg:grid-rows-[minmax(0,1fr)]"
-          >
+    // Phones: a bottom sheet (drag the handle down to dismiss); from sm a
+    // centred dialog. Focus lands on the panel, not on a control — a ring
+    // around the close button is a poor first thing to look at.
+    <Overlay
+      open={open}
+      onClose={dismiss}
+      labelledBy="partner-modal-heading"
+      layer="notice"
+      focusPanel
+      safeArea={false}
+      handleTone="light"
+      backdropClassName="bg-espresso/70"
+      // The capped row matters: without it the grid track sizes to the
+      // copy, outgrows max-h on a short laptop window and the panel
+      // clips the compliance line instead of letting the column scroll.
+      className="max-w-[1040px] bg-espresso sm:max-h-[92svh] sm:max-w-[1040px] sm:rounded-[14px] lg:grid lg:max-h-[88svh] lg:grid-cols-[0.82fr_1fr] lg:grid-rows-[minmax(0,1fr)]"
+    >
             {/* Packshot. A short band on phones so the copy stays above the
                 fold, the full height of the panel from lg. On a stacked layout
                 under ~600px of viewport height — a phone held sideways — the
@@ -196,19 +138,13 @@ export default function PartnerModal() {
                 </span>
                 Authorised reseller
               </span>
-              {/* Phones: grab handle so it reads as a bottom sheet. */}
-              <span
-                aria-hidden
-                className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-espresso/30 sm:hidden"
-              />
             </div>
 
             <button
-              ref={closeRef}
               type="button"
               onClick={dismiss}
               aria-label="Close"
-              className="absolute right-4 top-5 z-10 grid h-10 w-10 place-items-center rounded-full bg-cream/10 text-cream backdrop-blur-sm transition-colors hover:bg-espresso sm:right-3 sm:top-3 sm:bg-espresso/55 lg:right-4 lg:top-4 lg:bg-transparent lg:hover:bg-cream/10"
+              className="absolute right-4 top-5 z-30 grid h-11 w-11 place-items-center rounded-full bg-cream/10 text-cream backdrop-blur-sm transition-colors hover:bg-espresso sm:right-3 sm:top-3 sm:bg-espresso/55 lg:right-4 lg:top-4 lg:bg-transparent lg:hover:bg-cream/10"
             >
               <FiX size={19} />
             </button>
@@ -217,18 +153,17 @@ export default function PartnerModal() {
                 of room, so the actions are always reachable. */}
             <div
               data-lenis-prevent
-              className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 pb-6 pt-3 sm:px-9 sm:py-9 lg:px-11 lg:py-12"
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 pb-6 pt-7 sm:px-9 sm:py-9 lg:px-11 lg:py-12"
               style={{
                 paddingBottom: "max(1.75rem, env(safe-area-inset-bottom))",
               }}
             >
-              {/* Phones: grab handle, then a compact brand row — the whole
-                  packshot as a rounded thumbnail beside the partner name —
-                  instead of a cropped photo band across the top. */}
-              <span aria-hidden className="mx-auto -mt-1 mb-4 h-1 w-10 flex-none rounded-full bg-cream/20 sm:hidden" />
+              {/* Phones: a compact brand row — the whole packshot as a
+                  rounded thumbnail beside the partner name — instead of a
+                  cropped photo band across the top. */}
               <div className="flex items-center gap-4 pr-12 sm:hidden">
                 <div className="relative h-[76px] w-[76px] flex-none overflow-hidden rounded-[14px] bg-[#efe6d8] ring-1 ring-cream/10">
-                  <Image src={PANEL_IMAGE} alt="" fill sizes="76px" className="object-cover object-[50%_55%] scale-[1.35]" />
+                  <Image quality={90} src={PANEL_IMAGE} alt="" fill sizes="76px" className="object-cover object-[50%_55%] scale-[1.35]" />
                 </div>
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-chartreuse px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-espresso">
@@ -310,9 +245,6 @@ export default function PartnerModal() {
                 {COMPLIANCE}
               </p>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    </Overlay>
   );
 }

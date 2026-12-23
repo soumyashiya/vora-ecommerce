@@ -168,7 +168,7 @@ export default function CheckoutPage() {
   // ----- Empty guard (only when there is no placed order yet) -----
   if (ready && items.length === 0 && !placed) {
     return (
-      <main className="min-h-screen bg-ivory">
+      <main className="min-h-svh bg-ivory">
         <ShopHeader />
         <div className="container-x flex flex-col items-center py-24 text-center">
           <h1 className="font-serif text-3xl text-navy">Nothing to check out</h1>
@@ -183,7 +183,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-screen bg-ivory">
+    <main className="min-h-svh bg-ivory">
       <ShopHeader />
 
       <div className="container-x py-12 lg:py-16">
@@ -199,7 +199,7 @@ export default function CheckoutPage() {
           {/* ---------- Left: details ---------- */}
           <div className="flex flex-col gap-6">
             {/* Contact */}
-            <section className="rounded-[14px] border border-sand bg-cream p-7 sm:p-8">
+            <section className="card-pad rounded-card border border-sand bg-cream">
               <SectionTitle>Contact</SectionTitle>
               <div className="mt-5 grid gap-4">
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -234,7 +234,7 @@ export default function CheckoutPage() {
             </section>
 
             {/* Billing */}
-            <section className="rounded-[14px] border border-sand bg-cream p-7 sm:p-8">
+            <section className="card-pad rounded-card border border-sand bg-cream">
               <SectionTitle>Billing address</SectionTitle>
               <div className="mt-5 grid gap-4">
                 <Field
@@ -288,15 +288,15 @@ export default function CheckoutPage() {
           </div>
 
           {/* ---------- Right: order summary ---------- */}
-          <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-[14px] border border-sand bg-cream p-7 sm:p-8">
+          <aside className="lg:sticky lg:top-[calc(var(--chrome-h)+16px)] lg:self-start">
+            <div className="card-pad rounded-card border border-sand bg-cream">
               <h2 className="font-serif text-2xl text-navy">Your order</h2>
 
               <div className="mt-6 flex flex-col gap-4">
                 {items.map((it) => (
                   <div key={it.slug} className="flex items-center gap-4">
                     <div className="relative h-16 w-16 flex-none overflow-hidden rounded-xl bg-beige">
-                      <Image
+                      <Image quality={90}
                         src={it.image}
                         alt={it.name}
                         fill
@@ -328,7 +328,7 @@ export default function CheckoutPage() {
                     type="button"
                     onClick={removePromo}
                     aria-label="Remove promo code"
-                    className="grid h-9 w-9 place-items-center rounded-full text-clay transition-colors hover:bg-cream hover:text-espresso"
+                    className="tap-pad grid h-9 w-9 place-items-center rounded-full text-clay transition-colors hover:bg-cream hover:text-espresso"
                   >
                     <FiX size={15} />
                   </button>
@@ -355,7 +355,7 @@ export default function CheckoutPage() {
                       type="button"
                       onClick={applyPromo}
                       disabled={promoLoading}
-                      className="rounded-xl border border-navy/15 px-5 text-[14px] font-semibold text-navy transition-colors hover:bg-navy hover:text-ivory disabled:opacity-60"
+                      className="min-h-tap rounded-[8px] border border-navy/15 px-5 text-[14px] font-semibold text-navy transition-colors hover:bg-navy hover:text-ivory disabled:opacity-60"
                     >
                       {promoLoading ? "…" : "Apply"}
                     </button>

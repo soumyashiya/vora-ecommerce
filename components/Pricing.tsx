@@ -55,7 +55,7 @@ export default function Pricing() {
                     </p>
                   </div>
                   <div className="relative h-20 w-24 flex-none overflow-hidden rounded-2xl">
-                    <Image src={p.img} alt={p.name} fill sizes="120px" className="object-cover" />
+                    <Image quality={90} src={p.img} alt={p.name} fill sizes="120px" className="object-cover" />
                   </div>
                 </div>
 

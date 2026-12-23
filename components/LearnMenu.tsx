@@ -67,7 +67,7 @@ export default function LearnMenu({ onNavigate }: { onNavigate: () => void }) {
               onClick={onNavigate}
               className="group relative block aspect-[16/10] overflow-hidden rounded-[8px] bg-espresso"
             >
-              <Image
+              <Image quality={90}
                 src={f.img}
                 alt=""
                 fill

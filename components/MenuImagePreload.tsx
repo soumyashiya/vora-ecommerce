@@ -49,7 +49,7 @@ export default function MenuImagePreload({ images }: { images: MenuImage[] }) {
     >
       {images.map((img) => (
         <div key={img.src} className="relative h-px w-px">
-          <Image src={img.src} alt="" fill sizes={img.sizes} loading="eager" />
+          <Image quality={90} src={img.src} alt="" fill sizes={img.sizes} loading="eager" />
         </div>
       ))}
     </div>

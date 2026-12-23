@@ -102,7 +102,7 @@ export function PasswordField({
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          className="rounded-[6px] px-3 py-1.5 text-[12px] font-medium uppercase tracking-[0.06em] text-clay transition-colors hover:bg-beige hover:text-espresso"
+          className="tap-pad rounded-[6px] px-3 py-1.5 text-[12px] font-medium uppercase tracking-[0.06em] text-clay transition-colors hover:bg-beige hover:text-espresso"
         >
           {show ? "Hide" : "Show"}
         </button>

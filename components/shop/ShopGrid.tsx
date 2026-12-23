@@ -1,14 +1,15 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { FiArrowRight, FiCheck, FiSliders, FiX } from "react-icons/fi";
+import { motion } from "framer-motion";
+import { FiArrowRight, FiCheck, FiChevronDown, FiSliders } from "react-icons/fi";
 import { PRODUCTS, type Product } from "@/lib/products";
 import { ALL_CATEGORY, SHOP_CATEGORIES } from "@/lib/categories";
 import ProductCard from "./ProductCard";
+import Overlay, { CloseButton } from "@/components/ui/Overlay";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -61,6 +62,8 @@ export default function ShopGrid() {
   const collection = resolveCollection(params.get("category"), params.get("focus"));
   const [sort, setSort] = useState<SortKey>("featured");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Phones get a separate, quicker sort sheet that closes on selection.
+  const [sortOpen, setSortOpen] = useState(false);
 
   const selectCollection = (slug: string) => {
     const query = slug === ALL_CATEGORY.slug ? "" : `?category=${slug}`;
@@ -75,19 +78,6 @@ export default function ShopGrid() {
       ),
     [collection, sort]
   );
-
-  // Close the drawer on Escape and lock page scroll while it is open.
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawerOpen(false);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [drawerOpen]);
 
   // The promo tile sits after the fourth product when there is room for it.
   const promoAfter = items.length > 4 ? 3 : -1;
@@ -114,7 +104,7 @@ export default function ShopGrid() {
                 role="tab"
                 aria-selected={on}
                 onClick={() => selectCollection(c.slug)}
-                className={`h-10 flex-none whitespace-nowrap rounded-full border px-4 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors duration-300 ${
+                className={`h-11 flex-none whitespace-nowrap rounded-full border px-4 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors duration-300 ${
                   on ? "border-espresso bg-espresso text-cream" : "border-sand bg-cream text-clay"
                 }`}
               >
@@ -173,15 +163,27 @@ export default function ShopGrid() {
               <> · sorted by {SORTS.find((s) => s.key === sort)?.label.toLowerCase()}</>
             )}
           </p>
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Filter and sort"
-            className="flex h-10 flex-none items-center gap-2 rounded-full bg-beige px-4 text-[12px] font-medium uppercase tracking-[0.06em] text-espresso transition-colors active:bg-sand sm:hidden"
-          >
-            <span>Filter &amp; Sort</span>
-            <FiSliders size={14} />
-          </button>
+          <div className="flex flex-none gap-2 sm:hidden">
+            <button
+              type="button"
+              onClick={() => setSortOpen(true)}
+              aria-haspopup="dialog"
+              className="flex h-11 items-center gap-1.5 rounded-full border border-sand px-4 text-[12px] font-medium uppercase tracking-[0.06em] text-espresso transition-colors active:bg-beige"
+            >
+              Sort
+              <FiChevronDown size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-haspopup="dialog"
+              aria-label="Filter and sort"
+              className="flex h-11 items-center gap-2 rounded-full bg-beige px-4 text-[12px] font-medium uppercase tracking-[0.06em] text-espresso transition-colors active:bg-sand"
+            >
+              Filter
+              <FiSliders size={14} />
+            </button>
+          </div>
         </div>
 
         {/* Grid */}
@@ -221,6 +223,17 @@ export default function ShopGrid() {
         sort={sort}
         onSort={setSort}
         resultCount={items.length}
+      />
+
+      <SortSheet
+        open={sortOpen}
+        onClose={() => setSortOpen(false)}
+        sort={sort}
+        onSort={(k) => {
+          setSort(k);
+          // A beat so the tick registers before the sheet slides away.
+          setTimeout(() => setSortOpen(false), 180);
+        }}
       />
     </div>
   );
@@ -286,7 +299,7 @@ function PromoTile() {
       href="/why-us"
       className="group relative col-span-2 block min-h-[300px] overflow-hidden rounded-[6px] bg-[#2B150C] sm:min-h-[340px]"
     >
-      <Image
+      <Image quality={90}
         src="/new-images/every-batch.webp"
         alt=""
         fill
@@ -338,44 +351,25 @@ function FilterDrawer({
   resultCount: number;
 }) {
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            key="scrim"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 z-[80] bg-espresso/40"
-          />
-          <motion.aside
-            key="panel"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Filter and sort"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ duration: 0.45, ease: EASE }}
-            data-lenis-prevent
-            className="fixed inset-y-0 right-0 z-[81] flex w-full max-w-[400px] flex-col bg-cream shadow-lift"
-          >
-            <div className="flex items-center justify-between border-b border-sand px-6 py-5">
+    // Phones: a bottom sheet, thumb-reach from the grid. From sm: the
+    // right-hand drawer.
+    <Overlay
+      open={open}
+      onClose={onClose}
+      label="Filter and sort"
+      mobile="sheet"
+      desktop="drawer"
+      safeArea={false}
+      className="max-sm:h-[min(88svh,760px)] sm:max-w-[400px]"
+    >
+            <div className="flex flex-none items-center justify-between border-b border-sand px-6 pb-3 pt-6 sm:py-4">
               <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-espresso">
                 Filter &amp; Sort
               </p>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close filters"
-                className="grid h-9 w-9 place-items-center rounded-full text-espresso hover:bg-beige"
-              >
-                <FiX size={18} />
-              </button>
+              <CloseButton onClick={onClose} label="Close filters" />
             </div>
 
-            <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-6">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6">
               <DrawerGroup title="Sort by">
                 {SORTS.map((s) => (
                   <OptionRow
@@ -401,8 +395,8 @@ function FilterDrawer({
             </div>
 
             <div
-              className="flex gap-3 border-t border-sand px-6 pt-5"
-              style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+              className="flex flex-none gap-3 border-t border-sand bg-cream px-6 pt-4"
+              style={{ paddingBottom: "max(1rem, var(--safe-bottom))" }}
             >
               <button
                 type="button"
@@ -410,18 +404,42 @@ function FilterDrawer({
                   onSort("featured");
                   onCollection(ALL_CATEGORY.slug);
                 }}
-                className="btn-outline flex-1"
+                className="btn-outline h-12 flex-1"
               >
                 Clear
               </button>
-              <button type="button" onClick={onClose} className="btn-solid flex-1">
+              <button type="button" onClick={onClose} className="btn-solid h-12 flex-1">
                 Show {resultCount}
               </button>
             </div>
-          </motion.aside>
-        </>
-      )}
-    </AnimatePresence>
+    </Overlay>
+  );
+}
+
+/** Phones: sort options alone, applied (and the sheet closed) on tap. */
+function SortSheet({
+  open,
+  onClose,
+  sort,
+  onSort,
+}: {
+  open: boolean;
+  onClose: () => void;
+  sort: SortKey;
+  onSort: (s: SortKey) => void;
+}) {
+  return (
+    <Overlay open={open} onClose={onClose} label="Sort products" mobile="sheet" desktop="dialog" className="sm:max-w-sm">
+      <div className="flex items-center justify-between px-6 pb-2 pt-6">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-espresso">Sort by</p>
+        <CloseButton onClick={onClose} label="Close sort" />
+      </div>
+      <div className="flex flex-col px-6 pb-5">
+        {SORTS.map((s) => (
+          <OptionRow key={s.key} label={s.label} active={sort === s.key} onClick={() => onSort(s.key)} />
+        ))}
+      </div>
+    </Overlay>
   );
 }
 
@@ -452,7 +470,7 @@ function OptionRow({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className="flex items-center justify-between border-b border-sand/70 py-3.5 text-left text-[15px] text-espresso"
+      className="flex min-h-[52px] items-center justify-between border-b border-sand/70 py-3 text-left text-[15px] text-espresso transition-colors last:border-b-0 active:bg-beige/60"
     >
       <span className={active ? "font-medium" : "font-light"}>
         {label}

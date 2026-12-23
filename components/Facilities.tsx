@@ -64,7 +64,7 @@ export default function Facilities() {
   const viewKey = result ? `result-${result}` : current.id;
 
   return (
-    <section id="finder" className="section-pad-sm scroll-mt-28">
+    <section id="finder" className="section-pad-sm scroll-mt-[calc(var(--chrome-h)+16px)]">
       <div className="container-x grid items-stretch gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <motion.div
           initial={{ opacity: 0, y: 22 }}
@@ -73,7 +73,7 @@ export default function Facilities() {
           transition={{ duration: 0.8, ease: EASE }}
           className="relative aspect-[4/5] overflow-hidden rounded-[10px] bg-beige sm:aspect-[4/3] lg:aspect-auto lg:min-h-[620px]"
         >
-          <Image
+          <Image quality={90}
             src={IMG.aboutA}
             alt="Athlete in a gym behind the Tirzepatide 40mg kit and pen"
             fill
@@ -105,7 +105,7 @@ export default function Facilities() {
                       href={`/products/${product.slug}`}
                       className="relative aspect-square w-full flex-none overflow-hidden rounded-[8px] bg-beige sm:w-[180px]"
                     >
-                      <Image src={product.image} alt={product.name} fill sizes="200px" className="object-cover" />
+                      <Image quality={90} src={product.image} alt={product.name} fill sizes="200px" className="object-cover" />
                     </Link>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="w-fit rounded-full border border-sand px-3 py-1 text-[12px] font-light text-espresso">
@@ -197,7 +197,7 @@ export default function Facilities() {
               onClick={back}
               disabled={!result && path.length === 1}
               aria-label="Previous question"
-              className="grid h-10 w-10 place-items-center rounded-full bg-beige text-espresso transition-opacity disabled:opacity-35"
+              className="grid h-11 w-11 place-items-center rounded-full bg-beige text-espresso transition-opacity disabled:opacity-35"
             >
               <FiArrowLeft size={16} />
             </button>

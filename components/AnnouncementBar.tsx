@@ -47,12 +47,14 @@ export default function AnnouncementBar() {
           type="button"
           aria-label="Previous message"
           onClick={() => go(-1)}
-          className="-ml-2 grid h-10 w-10 flex-none place-items-center transition-opacity hover:opacity-60 sm:ml-0 sm:h-7 sm:w-7"
+          className="-ml-2 grid h-11 w-11 flex-none place-items-center transition-opacity hover:opacity-60 sm:ml-0 sm:h-7 sm:w-7"
         >
           <FiArrowLeft size={14} />
         </button>
 
-        <div className="relative h-full min-w-0 flex-1 overflow-hidden" aria-live="polite">
+        {/* No aria-live: the strip auto-rotates every 5s, and a live region
+            here would interrupt screen readers on every page, forever. */}
+        <div className="relative h-full min-w-0 flex-1 overflow-hidden">
           <AnimatePresence initial={false} custom={dir} mode="popLayout">
             <motion.p
               key={index}
@@ -72,7 +74,7 @@ export default function AnnouncementBar() {
           type="button"
           aria-label="Next message"
           onClick={() => go(1)}
-          className="-mr-2 grid h-10 w-10 flex-none place-items-center transition-opacity hover:opacity-60 sm:mr-0 sm:h-7 sm:w-7"
+          className="-mr-2 grid h-11 w-11 flex-none place-items-center transition-opacity hover:opacity-60 sm:mr-0 sm:h-7 sm:w-7"
         >
           <FiArrowRight size={14} />
         </button>

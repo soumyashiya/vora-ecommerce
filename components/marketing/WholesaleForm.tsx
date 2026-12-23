@@ -2,12 +2,20 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { FiCheck } from "react-icons/fi";
+import { FiCheck, FiChevronDown } from "react-icons/fi";
 
 type Status = "idle" | "loading" | "success" | "error";
 
 const FIELD =
-  "field-box h-12 py-0 disabled:opacity-60";
+  "field-box h-12 py-0 disabled:opacity-60 max-sm:h-[52px]";
+
+/** Phones: a chevron so the native selects read as pickers. */
+const Chevron = () => (
+  <FiChevronDown
+    aria-hidden
+    className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-clay sm:hidden"
+  />
+);
 
 const LABEL = "block text-[13px] font-semibold uppercase tracking-[0.1em] text-navy/55";
 
@@ -123,7 +131,7 @@ export default function WholesaleForm() {
   return (
     <form
       onSubmit={submit}
-      className="rounded-[14px] border border-sand bg-cream p-7 sm:p-9"
+      className="rounded-[14px] border border-sand bg-cream p-7 max-sm:p-5 sm:p-9"
     >
       {/* honeypot — hidden from people, tempting to bots */}
       <input
@@ -143,6 +151,7 @@ export default function WholesaleForm() {
           <input
             id="w-name"
             name="name"
+            autoComplete="name"
             required
             disabled={status === "loading"}
             placeholder="Your full name"
@@ -158,6 +167,7 @@ export default function WholesaleForm() {
             id="w-email"
             name="email"
             type="email"
+            autoComplete="email"
             required
             disabled={status === "loading"}
             placeholder="you@example.com"
@@ -173,6 +183,8 @@ export default function WholesaleForm() {
             id="w-phone"
             name="phone"
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             required
             disabled={status === "loading"}
             placeholder="+44 7700 000000"
@@ -184,13 +196,14 @@ export default function WholesaleForm() {
           <label className={LABEL} htmlFor="w-quantity">
             Quantity
           </label>
+          <div className="relative mt-2">
           <select
             id="w-quantity"
             name="quantity"
             required
             defaultValue=""
             disabled={status === "loading"}
-            className={`${FIELD} mt-2 appearance-none`}
+            className={`${FIELD} appearance-none max-sm:pr-10`}
           >
             <option value="" disabled>
               Select quantity
@@ -199,6 +212,8 @@ export default function WholesaleForm() {
               <option key={q}>{q}</option>
             ))}
           </select>
+          <Chevron />
+          </div>
         </div>
 
         {/* last field in an odd-numbered set — span both columns so it doesn't
@@ -207,13 +222,14 @@ export default function WholesaleForm() {
           <label className={LABEL} htmlFor="w-country">
             Country
           </label>
+          <div className="relative mt-2">
           <select
             id="w-country"
             name="country"
             required
             defaultValue=""
             disabled={status === "loading"}
-            className={`${FIELD} mt-2 appearance-none`}
+            className={`${FIELD} appearance-none max-sm:pr-10`}
           >
             <option value="" disabled>
               Select country
@@ -222,6 +238,8 @@ export default function WholesaleForm() {
               <option key={c}>{c}</option>
             ))}
           </select>
+          <Chevron />
+          </div>
         </div>
       </div>
 

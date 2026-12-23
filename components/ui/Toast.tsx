@@ -10,7 +10,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, type PanInfo } from "framer-motion";
+import { LAYER } from "@/lib/layers";
 import { FiCheck, FiAlertCircle, FiX } from "react-icons/fi";
 
 type ToastType = "success" | "error" | "info";
@@ -52,17 +53,34 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast, success, error }}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 top-4 z-[200] flex flex-col items-center gap-2 px-4 sm:top-6">
-        <AnimatePresence>
+      {/* role=status announces every toast to screen readers; the top offset
+          keeps toasts out of the notch / status bar on standalone displays.
+          Swipe a toast up or sideways to dismiss it. */}
+      <MotionConfig reducedMotion="user">
+      <div
+        role="status"
+        aria-live="polite"
+        style={{ zIndex: LAYER.toast }}
+        className="pointer-events-none fixed inset-x-0 top-[max(1rem,calc(var(--safe-top)+8px))] flex flex-col items-center gap-2 px-4 sm:top-6"
+      >
+        <AnimatePresence initial={false}>
           {toasts.map((t) => (
             <motion.div
               key={t.id}
               layout
               initial={{ opacity: 0, y: -16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              exit={{ opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.2 } }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-[10px] border border-sand bg-cream px-4 py-3 shadow-lift"
+              drag
+              dragSnapToOrigin
+              dragConstraints={{ top: 0, bottom: 0, left: 0, right: 0 }}
+              dragElastic={{ top: 0.9, bottom: 0.1, left: 0.9, right: 0.9 }}
+              onDragEnd={(_: unknown, info: PanInfo) => {
+                if (info.offset.y < -40 || Math.abs(info.offset.x) > 90 || Math.abs(info.velocity.x) > 600)
+                  remove(t.id);
+              }}
+              className="pointer-events-auto flex w-full max-w-md cursor-grab touch-none select-none items-start gap-3 rounded-[12px] border border-sand bg-cream px-4 py-3 shadow-lift active:cursor-grabbing"
             >
               <span
                 className={`mt-0.5 grid h-6 w-6 flex-none place-items-center rounded-full ${
@@ -83,7 +101,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 onClick={() => remove(t.id)}
                 aria-label="Dismiss"
-                className="grid h-6 w-6 flex-none place-items-center rounded-full text-taupe transition-colors hover:bg-beige hover:text-espresso"
+                className="tap-pad -my-1 -mr-1.5 grid h-8 w-8 flex-none place-items-center rounded-full text-taupe transition-colors hover:bg-beige hover:text-espresso"
               >
                 <FiX size={14} />
               </button>
@@ -91,6 +109,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           ))}
         </AnimatePresence>
       </div>
+      </MotionConfig>
     </ToastContext.Provider>
   );
 }

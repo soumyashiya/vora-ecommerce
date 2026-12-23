@@ -140,7 +140,7 @@ export default function PaymentCapturePage() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen flex-col bg-ivory">
+      <main className="flex min-h-svh flex-col bg-ivory">
         <ShopHeader />
         <div className="container-x flex flex-1 items-center justify-center py-24">
           <FiLoader className="h-7 w-7 animate-spin text-navy/40" />
@@ -152,7 +152,7 @@ export default function PaymentCapturePage() {
 
   if (loadError || !data) {
     return (
-      <main className="flex min-h-screen flex-col bg-ivory">
+      <main className="flex min-h-svh flex-col bg-ivory">
         <ShopHeader />
         <div className="container-x flex flex-1 flex-col items-center justify-center py-24 text-center">
           <span className="grid h-16 w-16 place-items-center rounded-full bg-red-50 text-red-500">
@@ -191,7 +191,7 @@ export default function PaymentCapturePage() {
 
   if (uploadStatus === "received") {
     return (
-      <main className="flex min-h-screen flex-col bg-ivory">
+      <main className="flex min-h-svh flex-col bg-ivory">
         <ShopHeader />
         <div className="container-x flex flex-1 flex-col items-center justify-center py-24 text-center">
           <span className="grid h-16 w-16 place-items-center rounded-full bg-lime/40 text-navy">
@@ -229,7 +229,7 @@ export default function PaymentCapturePage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-ivory">
+    <main className="flex min-h-svh flex-col bg-ivory">
       <ShopHeader />
 
       <div className="container-x flex-1 py-12 lg:py-16">
@@ -252,7 +252,7 @@ export default function PaymentCapturePage() {
           {/* Left — order summary + amount + bank details */}
           <div className="flex flex-col gap-6">
             {data.items.length > 0 && (
-              <Reveal className="rounded-[14px] border border-sand bg-cream p-7 sm:p-8">
+              <Reveal className="card-pad rounded-card border border-sand bg-cream">
                 <h2 className="flex items-center gap-2 font-serif text-xl text-navy">
                   <FiPackage size={16} className="text-navy/50" /> Order summary
                 </h2>
@@ -295,7 +295,7 @@ export default function PaymentCapturePage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-[14px] bg-espresso p-7 text-cream"
+              className="card-pad rounded-card bg-espresso text-cream"
             >
               <p className="flex items-center gap-2 text-[12px] uppercase tracking-[0.2em] text-ivory/60">
                 <FiCreditCard size={14} /> Amount due
@@ -308,7 +308,7 @@ export default function PaymentCapturePage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col gap-3 rounded-[14px] bg-beige p-6"
+              className="flex flex-col gap-3 rounded-card bg-beige p-6"
             >
               <BankRow
                 icon={FiHome}
@@ -344,7 +344,7 @@ export default function PaymentCapturePage() {
             </motion.div>
 
             {data.allowPromo && (
-              <Reveal className="rounded-[14px] border border-sand bg-cream p-7">
+              <Reveal className="card-pad rounded-card border border-sand bg-cream">
                 <h2 className="flex items-center gap-2 font-serif text-xl text-navy">
                   <FiTag size={16} className="text-navy/50" /> Promo code
                 </h2>
@@ -379,7 +379,7 @@ export default function PaymentCapturePage() {
           </div>
 
           {/* Right — upload proof */}
-          <Reveal className="h-fit rounded-[14px] border border-sand bg-cream p-7 lg:sticky lg:top-[82px]">
+          <Reveal className="h-fit card-pad rounded-card border border-sand bg-cream lg:top-[calc(var(--chrome-h)+16px)]">
             <h2 className="flex items-center gap-2 font-serif text-xl text-navy">
               <FiUploadCloud size={18} className="text-navy/50" /> Upload payment screenshot
             </h2>
@@ -511,7 +511,7 @@ function BankRow({
         type="button"
         onClick={onCopy}
         aria-label={`Copy ${label}`}
-        className="grid h-8 w-8 flex-none place-items-center rounded-full text-navy/50 transition-colors hover:bg-beige hover:text-navy"
+        className="tap-pad grid h-8 w-8 flex-none place-items-center rounded-full text-navy/50 transition-colors hover:bg-beige hover:text-navy"
       >
         {copied ? <FiCheck size={15} className="text-navy" /> : <FiCopy size={15} />}
       </button>

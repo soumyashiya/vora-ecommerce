@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { FiX, FiExternalLink } from "react-icons/fi";
+import { FiExternalLink } from "react-icons/fi";
+import Overlay, { CloseButton } from "@/components/ui/Overlay";
 
 type Props = {
   reportUrl: string;
@@ -19,23 +19,12 @@ export default function JanoshikReportModal({
   sampleImages = [],
 }: Props) {
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen(true)}
         className="btn-outline w-full"
@@ -44,33 +33,18 @@ export default function JanoshikReportModal({
         <FiExternalLink size={14} />
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[100] flex items-end justify-center bg-espresso/80 backdrop-blur-sm sm:items-center sm:p-8"
-            onClick={() => setOpen(false)}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Janoshik Analytical Report for ${productName}`}
-          >
-            <motion.div
-              key="panel"
-              initial={{ opacity: 0, y: 20, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 20, scale: 0.98 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              // svh, not vh: with the mobile browser chrome showing, 92vh is
-              // taller than the visible area and buries the close control.
-              className="relative flex max-h-[94svh] w-full max-w-[880px] flex-col overflow-hidden rounded-t-[18px] bg-cream shadow-lift sm:max-h-[92svh] sm:rounded-[14px]"
-              onClick={(e) => e.stopPropagation()}
-            >
+      {/* Image preview: a tall sheet on phones (drag the handle to close),
+          a wide dialog on larger screens. The certificate scrolls inside. */}
+      <Overlay
+        open={open}
+        onClose={() => setOpen(false)}
+        label={`Janoshik Analytical Report for ${productName}`}
+        returnFocus={trigger}
+        backdropClassName="bg-espresso/80"
+        className="h-[calc(100svh-var(--safe-top)-12px)] max-w-[880px] sm:h-auto sm:max-h-[92svh] sm:max-w-[880px] sm:rounded-[14px]"
+      >
               {/* Header */}
-              <div className="flex flex-none items-center justify-between gap-4 border-b border-sand px-5 py-4 sm:px-7">
+              <div className="flex flex-none items-center justify-between gap-4 border-b border-sand px-5 pb-3.5 pt-6 sm:px-7 sm:py-4">
                 <div className="min-w-0">
                   <p className="label-xs text-taupe">
                     Janoshik Analytical Report
@@ -82,21 +56,14 @@ export default function JanoshikReportModal({
                     </span>
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close"
-                  className="icon-btn flex-none"
-                >
-                  <FiX size={18} />
-                </button>
+                <CloseButton onClick={() => setOpen(false)} label="Close report" />
               </div>
 
               {/* Certificate image + sample photos */}
-              <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain bg-beige p-4 sm:p-6">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-beige p-4 sm:p-6">
                 <div className="mx-auto flex w-full max-w-[720px] flex-col gap-4">
                   <div className="relative overflow-hidden rounded-[8px] bg-cream">
-                    <Image
+                    <Image quality={90}
                       src={reportUrl}
                       alt={`Janoshik test report for ${productName}`}
                       width={1200}
@@ -117,7 +84,7 @@ export default function JanoshikReportModal({
                           key={src}
                           className="relative overflow-hidden rounded-[8px] bg-cream"
                         >
-                          <Image
+                          <Image quality={90}
                             src={src}
                             alt={`Sample photo ${i + 1} for ${productName}`}
                             width={1200}
@@ -133,15 +100,12 @@ export default function JanoshikReportModal({
               </div>
 
               {/* Footer */}
-              <div className="flex flex-none items-center justify-center border-t border-sand px-5 py-4 sm:px-7">
+              <div className="flex flex-none items-center justify-center border-t border-sand px-5 py-3.5 sm:px-7 sm:py-4">
                 <p className="text-[13px] font-light text-clay">
                   Independently tested and verified by Janoshik Analytical.
                 </p>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      </Overlay>
     </>
   );
 }

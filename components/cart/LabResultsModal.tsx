@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
+import Overlay from "@/components/ui/Overlay";
 import { FiArrowUpRight, FiCheck, FiX } from "react-icons/fi";
 import type { Product } from "@/lib/products";
 
@@ -38,59 +39,27 @@ export default function LabResultsModal({ product }: { product: Product }) {
     return () => clearTimeout(t);
   }, [product.analytes.length, storageKey]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
   const close = () => setOpen(false);
   const amounts = product.analytes.map((a) => parseFloat(a.verifiedContent) || 0);
   const max = Math.max(...amounts, 1);
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="overlay"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          onClick={close}
-          className="fixed inset-0 z-[95] flex items-end justify-center bg-espresso/60 backdrop-blur-[2px] sm:items-center sm:p-6"
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="lab-modal-title"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
-            transition={{ duration: 0.45, ease: EASE }}
-            onClick={(e) => e.stopPropagation()}
-            data-lenis-prevent
-            // Phones: a bottom sheet with rounded top corners. From sm a
-            // centred card. svh keeps the close button inside the visible area.
-            className="relative flex max-h-[92svh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[18px] bg-cream shadow-lift sm:rounded-[16px]"
-          >
-            <div className="overflow-y-auto overscroll-contain">
+    // Phones: a bottom sheet (drag the handle down to close). From sm a
+    // centred card. Sits under the preloader curtain if that is still up.
+    <Overlay
+      open={open}
+      onClose={close}
+      labelledBy="lab-modal-title"
+      className="max-w-[560px] sm:max-w-[560px]"
+    >
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {/* Header band */}
               <div className="relative overflow-hidden bg-gradient-to-br from-beige via-beige to-sand px-5 pb-6 pt-5 sm:px-7 sm:pb-7 sm:pt-6">
-                {/* Phones: grab handle so it reads as a bottom sheet. */}
-                <span aria-hidden className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-espresso/20 sm:hidden" />
                 <button
                   type="button"
                   onClick={close}
                   aria-label="Close"
-                  className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-cream text-espresso shadow-sm transition-colors hover:bg-white"
+                  className="absolute right-4 top-4 z-30 grid h-11 w-11 place-items-center rounded-full bg-cream text-espresso shadow-sm transition-colors hover:bg-white"
                 >
                   <FiX size={18} />
                 </button>
@@ -122,11 +91,11 @@ export default function LabResultsModal({ product }: { product: Product }) {
                   {/* Narrow phones: a small packshot tucked under the close
                       button instead of no product at all. */}
                   <div className="absolute right-5 top-[68px] aspect-square w-[84px] overflow-hidden rounded-[10px] shadow-sm xs:hidden">
-                    <Image src={product.image} alt="" fill sizes="84px" className="object-cover" />
+                    <Image quality={90} src={product.image} alt="" fill sizes="84px" className="object-cover" />
                   </div>
 
                   <div className="relative mt-8 hidden aspect-square w-[150px] flex-none overflow-hidden rounded-[10px] xs:block sm:w-[170px]">
-                    <Image
+                    <Image quality={90}
                       src={product.image}
                       alt=""
                       fill
@@ -207,10 +176,7 @@ export default function LabResultsModal({ product }: { product: Product }) {
                 </p>
               </div>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    </Overlay>
   );
 }
 

@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-cream">
+    <main className="min-h-svh bg-cream">
       <ShopHeader />
       <AboutContent />
       <AssuranceStrip />

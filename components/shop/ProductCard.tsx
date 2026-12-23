@@ -4,11 +4,13 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiCheck, FiPlus } from "react-icons/fi";
+import { FiCheck, FiEye, FiPlus } from "react-icons/fi";
 import { useCart } from "@/components/cart/CartContext";
 import { StarRow } from "@/components/ui/Bits";
 import type { Product } from "@/lib/products";
 import { cn } from "@/lib/utils";
+import QuickView from "./QuickView";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -43,6 +45,10 @@ export default function ProductCard({
 }) {
   const { add } = useCart();
   const [added, setAdded] = useState(false);
+  const [quick, setQuick] = useState(false);
+  // Stagger by column, so each row of the grid ripples left to right
+  // (two columns on phones, three from md) instead of in odd steps.
+  const cols = useMediaQuery("(min-width: 768px)") ? 3 : 2;
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -65,7 +71,7 @@ export default function ProductCard({
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.7, ease: EASE, delay: (index % 3) * 0.07 }}
+      transition={{ duration: 0.7, ease: EASE, delay: (index % cols) * 0.08 }}
       className={cn("group flex flex-col", className)}
     >
       <div className="relative overflow-hidden rounded-[6px] bg-beige">
@@ -76,14 +82,23 @@ export default function ProductCard({
         >
           {/* Packshots are 4:5 studio shots with their own backdrop, so they
               fill the frame edge to edge. */}
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            quality={90}
-            sizes={sizes}
-            className="origin-[50%_55%] object-cover transition-transform duration-[1.4s] ease-smooth group-hover:scale-[1.05]"
-          />
+          {/* The packshot settles from a slight zoom as the card arrives. */}
+          <motion.span
+            className="absolute inset-0 block"
+            initial={{ scale: 1.06 }}
+            whileInView={{ scale: 1 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 1.2, ease: EASE, delay: (index % cols) * 0.08 }}
+          >
+            <Image
+              src={product.image}
+              alt={product.name}
+              fill
+              quality={90}
+              sizes={sizes}
+              className="origin-[50%_55%] object-cover transition-transform duration-[1.4s] ease-smooth group-hover:scale-[1.05]"
+            />
+          </motion.span>
         </Link>
 
         {/* Phones: small badges stacked in the corner so they never crowd
@@ -128,7 +143,29 @@ export default function ProductCard({
             )}
           </AnimatePresence>
         </button>
+
+        {/* Quick view. Touch screens: a small round button in the corner,
+            always visible. With a mouse: a pill that rises in on hover. */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            setQuick(true);
+          }}
+          aria-haspopup="dialog"
+          aria-label={`Quick view ${product.name}`}
+          className={cn(
+            "absolute bottom-2.5 right-2.5 grid h-9 w-9 place-items-center rounded-full bg-cream/95 text-espresso shadow-sm backdrop-blur-sm transition-all duration-300 [-webkit-tap-highlight-color:transparent] active:scale-95",
+            "sm:bottom-4 sm:left-1/2 sm:right-auto sm:flex sm:h-10 sm:w-auto sm:-translate-x-1/2 sm:gap-2 sm:px-5 sm:text-[12px] sm:font-medium sm:uppercase sm:tracking-[0.06em] sm:hover:bg-espresso sm:hover:text-cream",
+            "[@media(hover:hover)]:sm:translate-y-2 [@media(hover:hover)]:sm:opacity-0 [@media(hover:hover)]:sm:group-hover:translate-y-0 [@media(hover:hover)]:sm:group-hover:opacity-100 [@media(hover:hover)]:sm:focus-visible:translate-y-0 [@media(hover:hover)]:sm:focus-visible:opacity-100"
+          )}
+        >
+          <FiEye size={15} />
+          <span className="hidden sm:inline">Quick view</span>
+        </button>
       </div>
+
+      <QuickView product={product} open={quick} onClose={() => setQuick(false)} />
 
       <Link href={`/products/${product.slug}`} className="mt-3 flex min-w-0 flex-col sm:mt-4">
         {/* Attribute pill — the reference uses this slot for variants. */}
@@ -184,7 +221,7 @@ export default function ProductCard({
             onClick={handleAdd}
             aria-label={`Add ${product.name} to cart`}
             className={cn(
-              "flex h-10 flex-none items-center gap-1.5 rounded-full px-4 text-[12px] font-medium uppercase tracking-[0.07em] transition-colors duration-300",
+              "flex h-11 flex-none items-center gap-1.5 rounded-full px-4 text-[12px] font-medium uppercase tracking-[0.07em] transition-colors duration-300",
               added
                 ? "bg-chartreuse text-espresso"
                 : "bg-espresso text-cream active:bg-espresso/85"

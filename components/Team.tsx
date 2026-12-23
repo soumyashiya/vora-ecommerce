@@ -33,7 +33,7 @@ export default function Team() {
             transition={{ duration: 0.8, ease: EASE }}
             className="relative aspect-[4/3] overflow-hidden rounded-[6px] bg-beige sm:aspect-[16/11]"
           >
-            <Image
+            <Image quality={90}
               src="/new-images/warm-cocoa-gym.webp"
               alt="Boxer in a cocoa-brown tee wrapping his hands beside a Retatrutide 40mg carton"
               fill

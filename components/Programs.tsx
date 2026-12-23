@@ -10,6 +10,7 @@ import SplitReveal from "@/components/ui/SplitReveal";
 import { SHOP_CATEGORIES } from "@/lib/categories";
 import { PRODUCTS } from "@/lib/products";
 import { cn } from "@/lib/utils";
+import { RailProgress, useRail } from "@/components/motion/useRail";
 
 /** The home row shows the first few collections; Shop all reaches the rest. */
 const HOME_TAB_COUNT = 4;
@@ -22,6 +23,8 @@ const TABS = [
 export default function Programs() {
   const [active, setActive] = useState(0);
   const rail = useRef<HTMLDivElement>(null);
+  // The rail remounts per tab, so its listeners re-bind with `active`.
+  const railState = useRail(rail, [active]);
 
   const items = useMemo(
     () => PRODUCTS.filter((p) => TABS[active].match(p.category)),
@@ -56,7 +59,7 @@ export default function Programs() {
               onClick={() => setActive(i)}
               aria-pressed={active === i}
               className={cn(
-                "h-10 flex-none rounded-full border px-4 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors duration-300",
+                "h-11 flex-none rounded-full border px-4 text-[12px] font-medium uppercase tracking-[0.06em] transition-colors duration-300",
                 active === i
                   ? "border-espresso bg-espresso text-cream"
                   : "border-sand bg-cream text-clay"
@@ -96,7 +99,7 @@ export default function Programs() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.45 }}
-            className="snap-rail no-scrollbar -mx-[max(20px,3.2vw)] flex gap-4 overflow-x-auto px-[max(20px,3.2vw)] pb-2 sm:gap-6 lg:mx-0 lg:px-0"
+            className="snap-rail no-scrollbar -mx-[max(20px,3.2vw)] flex gap-4 overflow-x-auto px-[max(20px,3.2vw)] pb-2 sm:gap-6 lg:mx-0 lg:cursor-grab lg:px-0"
           >
             {items.map((p, i) => (
               <ProductCard
@@ -112,6 +115,9 @@ export default function Programs() {
               />
             ))}
           </motion.div>
+
+          {/* Where you are along the rail. */}
+          <RailProgress rail={railState} className="mx-auto mt-5 w-[min(240px,50%)] sm:mt-6" />
 
           {/* Phones: a way into the full catalogue. */}
           <div className="mt-6 sm:hidden">
@@ -130,13 +136,15 @@ export default function Programs() {
                 direction="left"
                 label="Previous products"
                 onClick={() => scrollBy(-1)}
+                disabled={railState.atStart}
                 className="lg:hidden"
               />
               <ArrowControl
                 direction="right"
                 label="Next products"
                 onClick={() => scrollBy(1)}
-                className="bg-espresso text-cream lg:h-12 lg:w-12"
+                disabled={railState.atEnd}
+                className="bg-espresso text-cream transition-opacity duration-300 lg:h-12 lg:w-12"
               />
             </div>
           )}

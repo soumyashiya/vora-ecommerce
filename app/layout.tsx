@@ -6,6 +6,7 @@ import { CartProvider } from "@/components/cart/CartContext";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ToastProvider } from "@/components/ui/Toast";
 import Preloader from "@/components/Preloader";
+import MotionProvider from "@/components/providers/MotionProvider";
 import PartnerModal from "@/components/PartnerModal";
 import { SITE_URL } from "@/lib/seo";
 
@@ -50,6 +51,7 @@ export default function RootLayout({
     <html lang="en" className={`${instrument.variable} ${figtree.variable}`}>
       <body>
         <Preloader />
+        <MotionProvider>
         <AuthProvider>
           <ToastProvider>
             <CartProvider>
@@ -58,6 +60,7 @@ export default function RootLayout({
             </CartProvider>
           </ToastProvider>
         </AuthProvider>
+        </MotionProvider>
       </body>
     </html>
   );

@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiSearch, FiShoppingBag } from "react-icons/fi";
-import { HiBars3, HiXMark } from "react-icons/hi2";
-import { LEARN_LINKS, NAV_LINKS } from "@/lib/data";
+import { FiSearch } from "react-icons/fi";
+import { MobileDrawer, MobileSearch, MenuIcon } from "@/components/nav/MobileNav";
+import { NAV_LINKS } from "@/lib/data";
 import { useCart } from "@/components/cart/CartContext";
+import CartDrawer, { openCartDrawer } from "@/components/cart/CartDrawer";
+import CartGlyph from "@/components/motion/CartGlyph";
 import BrandLogo from "@/components/ui/BrandLogo";
 import AccountButton from "@/components/auth/AccountButton";
 import AnnouncementBar from "@/components/AnnouncementBar";
@@ -18,7 +20,6 @@ import MenuImagePreload from "@/components/MenuImagePreload";
 const MENU_IMAGES = [...SHOP_MENU_IMAGES, ...LEARN_MENU_IMAGES];
 import { cn } from "@/lib/utils";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
  * One header for the whole site.
@@ -35,6 +36,11 @@ export default function SiteHeader({
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const searchBtn = useRef<HTMLButtonElement>(null);
+  const closeDrawer = useCallback(() => setOpen(false), []);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
   const { count, ready } = useCart();
 
   // Hover panels (Shop, Learn): open on hover/focus, close after a short
@@ -88,23 +94,21 @@ export default function SiteHeader({
     return () => window.removeEventListener("scroll", onScroll);
   }, [variant]);
 
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
   // `inverted` means cream content on a transparent/photographic ground.
   const inverted = variant === "overlay" && !scrolled && !shopOpen;
-  const barHidden = hidden && !menu && !open;
+  const barHidden = hidden && !menu && !open && !searchOpen;
 
   return (
     <>
       <div
+        // Anchor-scroll offsets measure this element (see SmoothScroll), so
+        // the maths always matches the real strip + header + notch height.
+        data-site-chrome
         className={cn(
           "z-50 w-full",
           variant === "overlay" ? "fixed inset-x-0 top-0" : "sticky top-0",
+          // Notch / status-bar inset when installed or in landscape; 0 elsewhere.
+          "pt-safe",
         )}
       >
         <AnnouncementBar />
@@ -113,21 +117,30 @@ export default function SiteHeader({
           onMouseLeave={() => closeMenu()}
           className={cn(
             "relative w-full transition-[transform,background-color,color] duration-500 ease-smooth",
-            barHidden && "-translate-y-full",
+            // The transform hides the bar but its layout box stays in the
+            // sticky wrapper, so without this the empty band would keep
+            // swallowing taps on the content underneath.
+            barHidden && "pointer-events-none -translate-y-full",
             inverted
               ? "bg-transparent text-cream"
               : "border-b border-sand/80 bg-cream/95 text-espresso backdrop-blur-xl",
           )}
         >
-          <div className="container-x relative flex h-[58px] items-center justify-between gap-4">
+          <div className="container-x relative flex h-header items-center justify-between gap-4">
             {/* Mobile menu trigger */}
-            <button
-              aria-label="Open menu"
-              onClick={() => setOpen(true)}
-              className="-ml-1 grid h-10 w-10 place-items-center lg:hidden"
-            >
-              <HiBars3 size={24} />
-            </button>
+            <div className="-ml-1 flex items-center lg:hidden">
+              <button
+                ref={menuBtn}
+                type="button"
+                aria-label={open ? "Close menu" : "Open menu"}
+                aria-expanded={open}
+                aria-controls="mobile-nav"
+                onClick={() => setOpen((o) => !o)}
+                className="grid h-[var(--nav-icon)] w-[var(--nav-icon)] place-items-center"
+              >
+                <MenuIcon open={open} />
+              </button>
+            </div>
 
             {/* Wordmark — centred on mobile, flush left from lg */}
             <div className="absolute left-1/2 -translate-x-1/2 lg:static lg:left-auto lg:translate-x-0">
@@ -173,11 +186,11 @@ export default function SiteHeader({
             </nav>
 
             {/* Utility icons */}
-            <div className="flex items-center gap-1 sm:gap-2">
+            <div className="-mr-1 flex items-center gap-0.5 sm:mr-0 sm:gap-2">
               <Link
                 href="/products"
                 aria-label="Search products"
-                className="hidden h-10 w-10 place-items-center transition-opacity hover:opacity-65 sm:grid"
+                className="hidden h-[var(--nav-icon)] w-[var(--nav-icon)] place-items-center transition-opacity hover:opacity-65 sm:grid"
               >
                 <FiSearch size={19} />
               </Link>
@@ -186,29 +199,34 @@ export default function SiteHeader({
                 <AccountButton dark={inverted} />
               </div>
 
+              {/* Phones: search sits beside the bag and opens the search sheet. */}
+              <button
+                ref={searchBtn}
+                type="button"
+                aria-label="Search products"
+                onClick={() => setSearchOpen(true)}
+                className="grid h-[var(--nav-icon)] w-[var(--nav-icon)] place-items-center sm:hidden"
+              >
+                <FiSearch size={19} />
+              </button>
+
               <Link
                 href="/cart"
+                // Opens the mini cart; a modified click still goes to /cart.
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                  e.preventDefault();
+                  openCartDrawer();
+                }}
+                aria-haspopup="dialog"
                 aria-label={`Cart${
                   ready && count > 0
                     ? `, ${count} item${count === 1 ? "" : "s"}`
                     : ""
                 }`}
-                className="relative grid h-10 w-10 place-items-center transition-opacity hover:opacity-65"
+                className="relative grid h-[var(--nav-icon)] w-[var(--nav-icon)] place-items-center transition-opacity hover:opacity-65"
               >
-                <FiShoppingBag size={19} />
-                {ready && count > 0 && (
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "absolute right-0 top-0 grid h-[17px] min-w-[17px] place-items-center rounded-full px-1 text-[10px] font-semibold leading-none",
-                      inverted
-                        ? "bg-cream text-espresso"
-                        : "bg-espresso text-cream",
-                    )}
-                  >
-                    {count > 99 ? "99+" : count}
-                  </span>
-                )}
+                <CartGlyph count={count} ready={ready} inverted={inverted} />
               </Link>
             </div>
           </div>
@@ -246,121 +264,10 @@ export default function SiteHeader({
         </AnimatePresence>
       </div>
 
-      {/* Mobile drawer */}
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              onClick={() => setOpen(false)}
-              className="fixed inset-0 z-[70] bg-espresso/45 lg:hidden"
-            />
-            <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ duration: 0.55, ease: EASE }}
-              className="fixed inset-y-0 left-0 z-[80] flex w-[min(400px,88vw)] flex-col bg-cream lg:hidden"
-            >
-              <div className="flex h-[58px] flex-none items-center justify-between border-b border-sand px-6">
-                <BrandLogo />
-                <button
-                  aria-label="Close menu"
-                  onClick={() => setOpen(false)}
-                  className="-mr-2 grid h-10 w-10 place-items-center text-espresso"
-                >
-                  <HiXMark size={24} />
-                </button>
-              </div>
-
-              <nav
-                data-lenis-prevent
-                className="flex-1 overflow-y-auto overscroll-contain px-6 pt-8"
-                style={{
-                  paddingBottom: "max(2rem, env(safe-area-inset-bottom))",
-                }}
-              >
-                <ul className="flex flex-col">
-                  {NAV_LINKS.map((link, i) => (
-                    <motion.li
-                      key={link.label}
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        delay: 0.12 + i * 0.05,
-                        duration: 0.5,
-                        ease: EASE,
-                      }}
-                      className="border-b border-sand"
-                    >
-                      <Link
-                        href={link.href}
-                        onClick={() => setOpen(false)}
-                        className="block py-5 font-serif text-[30px] leading-none tracking-display text-espresso"
-                      >
-                        {link.label}
-                      </Link>
-                    </motion.li>
-                  ))}
-                </ul>
-
-                <p className="mt-8 text-[12px] font-medium uppercase tracking-[0.08em] text-clay">
-                  Learn
-                </p>
-                <ul className="mt-3 flex flex-col gap-3">
-                  {/* Track and wholesale already sit below the list */}
-                  {LEARN_LINKS.filter(
-                    (l) => l.href !== "/track" && l.href !== "/wholesale"
-                  ).map((l) => (
-                    <li key={l.href}>
-                      <Link
-                        href={l.href}
-                        onClick={() => setOpen(false)}
-                        className="text-[16px] text-espresso/85"
-                      >
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-10 flex flex-col gap-3">
-                  <Link
-                    href="/products"
-                    onClick={() => setOpen(false)}
-                    className="btn-solid w-full"
-                  >
-                    Shop all
-                  </Link>
-                  <Link
-                    href="/track"
-                    onClick={() => setOpen(false)}
-                    className="btn-outline w-full"
-                  >
-                    Track an order
-                  </Link>
-                </div>
-
-                <ul className="mt-10 flex flex-col gap-3 text-[14px] text-clay">
-                  <li>
-                    <Link href="/login" onClick={() => setOpen(false)}>
-                      Sign in
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/wholesale" onClick={() => setOpen(false)}>
-                      Wholesale enquiries
-                    </Link>
-                  </li>
-                </ul>
-              </nav>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      {/* Mobile drawer + search sheet (below lg) */}
+      <MobileDrawer open={open} onClose={closeDrawer} returnFocus={menuBtn} />
+      <MobileSearch open={searchOpen} onClose={closeSearch} returnFocus={searchBtn} />
+      <CartDrawer />
     </>
   );
 }

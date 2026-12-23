@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { FiArrowRight, FiCheck, FiChevronUp, FiRotateCcw } from "react-icons/fi";
+import { FiArrowLeft, FiArrowRight, FiCheck, FiChevronUp, FiRotateCcw } from "react-icons/fi";
 import { FINDER, FINDER_START } from "@/lib/finder";
 import { getProduct } from "@/lib/products";
 import { useCart } from "@/components/cart/CartContext";
@@ -86,8 +86,36 @@ export default function FinderQuiz() {
   const viewKey = result ? `result-${result}` : current.id;
 
   return (
-    <div className="relative flex min-h-[calc(100svh-90px)] items-center justify-center px-5 py-16">
+    <div className="relative flex min-h-[calc(100svh-var(--chrome-h))] items-center justify-center px-5 py-16 max-sm:items-start max-sm:pb-safe-8 max-sm:pt-6">
       <div className="w-full max-w-[640px]">
+        {/* Phones: step header with an inline back control */}
+        <div className="mb-7 sm:hidden">
+          <div className="flex min-h-[44px] items-center justify-between">
+            {path.length > 1 || result ? (
+              <button
+                type="button"
+                onClick={back}
+                className="-ml-1 inline-flex min-h-[44px] items-center gap-2 px-1 text-[14px] font-medium text-espresso"
+              >
+                <FiArrowLeft size={16} aria-hidden /> Back
+              </button>
+            ) : (
+              <span className="label-xs text-clay">Compound finder</span>
+            )}
+            <span className="text-[13px] tabular-nums text-clay">
+              {result ? "Your match" : `Question ${questionNo}`}
+            </span>
+          </div>
+          <div className="mt-2 h-1 overflow-hidden rounded-full bg-sand">
+            <motion.div
+              className="h-full rounded-full bg-espresso"
+              initial={false}
+              animate={{ width: result ? "100%" : `${Math.min(85, questionNo * 28)}%` }}
+              transition={{ duration: 0.45, ease: EASE }}
+            />
+          </div>
+        </div>
+
         {/* Re-keyed per question so each one slides in fresh (down when
             moving forward, up when going back). */}
           <motion.div
@@ -101,16 +129,16 @@ export default function FinderQuiz() {
                 <p className="flex items-center gap-2 text-[14px] text-clay">
                   <FiCheck size={16} /> Your exact match
                 </p>
-                <h1 className="mt-3 font-sans text-[clamp(1.5rem,3vw,2rem)] leading-snug text-espresso">
+                <h1 className="mt-3 font-sans text-[clamp(1.5rem,3vw,2rem)] leading-snug text-espresso max-sm:text-[26px] max-sm:leading-[1.15]">
                   We recommend {product.name}
                 </h1>
 
-                <div className="mt-8 flex flex-col gap-5 rounded-[14px] border border-sand bg-cream p-5 sm:flex-row">
+                <div className="mt-8 flex flex-col gap-5 rounded-[14px] border border-sand bg-cream p-5 max-sm:mt-6 max-sm:gap-4 max-sm:p-4 sm:flex-row">
                   <Link
                     href={`/products/${product.slug}`}
-                    className="relative aspect-square w-full flex-none overflow-hidden rounded-[10px] bg-beige sm:w-[200px]"
+                    className="relative aspect-square w-full flex-none overflow-hidden rounded-[10px] bg-beige max-sm:aspect-[4/3] sm:w-[200px]"
                   >
-                    <Image src={product.image} alt={product.name} fill sizes="220px" className="object-cover" />
+                    <Image quality={90} src={product.image} alt={product.name} fill sizes="(max-width:639px) 100vw, 220px" className="object-cover" />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <span className="w-fit rounded-full border border-sand px-3 py-1 text-[12px] font-light text-espresso">
@@ -122,8 +150,8 @@ export default function FinderQuiz() {
                     <p className="mt-1 text-[15px] font-light leading-relaxed text-clay">
                       {product.tagline}
                     </p>
-                    <p className="mt-3 text-[18px] text-espresso">{product.priceLabel}</p>
-                    <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                    <p className="mt-3 text-[18px] text-espresso max-sm:text-[22px] max-sm:font-semibold">{product.priceLabel}</p>
+                    <div className="mt-auto flex flex-wrap gap-2 pt-4 max-sm:grid max-sm:grid-cols-1">
                       <button
                         type="button"
                         onClick={() => {
@@ -138,7 +166,10 @@ export default function FinderQuiz() {
                           );
                           setAdded(true);
                         }}
-                        className="btn-solid btn-sm inline-flex items-center gap-2"
+                        className={cn(
+                          "btn-solid btn-sm inline-flex items-center gap-2 max-sm:min-h-[52px]",
+                          added && "max-sm:!border-chartreuse max-sm:!bg-chartreuse max-sm:!text-espresso"
+                        )}
                       >
                         {added ? (
                           <>
@@ -148,14 +179,14 @@ export default function FinderQuiz() {
                           "Add to cart"
                         )}
                       </button>
-                      <Link href={`/products/${product.slug}`} className="btn-outline btn-sm">
+                      <Link href={`/products/${product.slug}`} className="btn-outline btn-sm max-sm:min-h-[52px]">
                         View details
                       </Link>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="mt-8 flex flex-wrap items-center gap-3 max-sm:mt-6 max-sm:justify-between">
                   <button
                     type="button"
                     onClick={restart}
@@ -173,14 +204,14 @@ export default function FinderQuiz() {
               </div>
             ) : (
               <div>
-                <h1 className="flex items-start gap-3 font-sans text-[clamp(1.375rem,2.6vw,1.75rem)] leading-snug text-espresso">
-                  <span className="mt-[0.3em] grid h-5 min-w-5 flex-none place-items-center rounded-[4px] bg-espresso px-1 text-[11px] font-bold leading-none text-cream">
+                <h1 className="flex items-start gap-3 font-sans text-[clamp(1.375rem,2.6vw,1.75rem)] leading-snug text-espresso max-sm:text-[26px] max-sm:leading-[1.18]">
+                  <span className="mt-[0.3em] grid h-5 min-w-5 flex-none place-items-center rounded-[4px] bg-espresso px-1 text-[11px] font-bold leading-none text-cream max-sm:hidden">
                     {questionNo}
                   </span>
                   {current.prompt}
                 </h1>
 
-                <ul className="mt-7 flex flex-col gap-2.5 pl-0 sm:pl-8">
+                <ul className="mt-7 flex flex-col gap-2.5 pl-0 max-sm:mt-6 sm:pl-8">
                   {current.options.map((o, i) => {
                     const active = picked === i;
                     return (
@@ -190,7 +221,7 @@ export default function FinderQuiz() {
                           onClick={() => choose(i)}
                           aria-pressed={active}
                           className={cn(
-                            "group flex w-full items-center gap-3 rounded-full border px-3 py-2.5 text-left transition-all duration-200 sm:w-fit sm:min-w-[380px] sm:pr-6",
+                            "group flex w-full items-center gap-3 rounded-full border px-3 py-2.5 text-left transition-all duration-200 max-sm:min-h-[60px] max-sm:rounded-[14px] max-sm:px-4 max-sm:py-3 sm:w-fit sm:min-w-[380px] sm:pr-6",
                             active
                               ? "border-espresso bg-espresso text-cream"
                               : "border-sand/70 bg-[#F0EEEA] text-espresso hover:border-espresso/40 hover:bg-[#E9E5DE]"
@@ -207,7 +238,7 @@ export default function FinderQuiz() {
                             {active ? <FiCheck size={12} /> : LETTERS[i]}
                           </span>
                           <span className="flex flex-col">
-                            <span className="text-[17px] leading-snug">{o.label}</span>
+                            <span className="text-[17px] leading-snug max-sm:text-[16px] max-sm:font-medium">{o.label}</span>
                             {o.hint && (
                               <span
                                 className={cn(
@@ -225,12 +256,13 @@ export default function FinderQuiz() {
                   })}
                 </ul>
 
-                <div className="mt-7 flex items-center gap-4 pl-0 sm:pl-8">
+                <p className="mt-5 text-[13px] text-clay sm:hidden">Tap an answer to continue.</p>
+                <div className="mt-7 flex items-center gap-4 pl-0 max-sm:hidden sm:pl-8">
                   <button
                     type="button"
                     onClick={() => picked !== null && advance(picked)}
                     disabled={picked === null}
-                    className="rounded-[10px] bg-beige px-5 py-2.5 text-[17px] font-medium text-espresso transition-colors hover:bg-sand disabled:opacity-60"
+                    className="min-h-tap rounded-[10px] bg-beige px-5 py-2.5 text-[17px] font-medium text-espresso transition-colors hover:bg-sand disabled:opacity-60"
                   >
                     OK
                   </button>
@@ -249,7 +281,7 @@ export default function FinderQuiz() {
           type="button"
           onClick={back}
           aria-label="Previous question"
-          className="fixed bottom-6 right-6 grid h-10 w-10 place-items-center rounded-[8px] bg-espresso text-cream shadow-lift transition-opacity hover:opacity-85"
+          className="fixed bottom-[max(1.5rem,var(--safe-bottom))] right-6 grid h-11 w-11 place-items-center rounded-[8px] bg-espresso text-cream shadow-lift transition-opacity hover:opacity-85 max-sm:hidden"
         >
           <FiChevronUp size={18} />
         </button>

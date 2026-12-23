@@ -14,6 +14,7 @@ import {
   FiVolumeX,
 } from "react-icons/fi";
 import { TESTIMONIALS } from "@/lib/data";
+import { RailProgress, useRail } from "@/components/motion/useRail";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -49,6 +50,7 @@ const STILL_AT = [16.1, 19.9, 1.1, 15.5, 18.5, 6.5];
  */
 export default function Loved() {
   const rail = useRef<HTMLDivElement>(null);
+  const railState = useRail(rail);
 
   const scrollBy = (dir: 1 | -1) => {
     const el = rail.current;
@@ -68,10 +70,10 @@ export default function Loved() {
           </h2>
 
           <div className="hidden gap-2 sm:flex">
-            <ArrowButton label="Previous reviews" onClick={() => scrollBy(-1)}>
+            <ArrowButton label="Previous reviews" onClick={() => scrollBy(-1)} disabled={railState.atStart}>
               <FiArrowLeft size={16} />
             </ArrowButton>
-            <ArrowButton label="Next reviews" onClick={() => scrollBy(1)} dark>
+            <ArrowButton label="Next reviews" onClick={() => scrollBy(1)} dark disabled={railState.atEnd}>
               <FiArrowRight size={16} />
             </ArrowButton>
           </div>
@@ -79,7 +81,7 @@ export default function Loved() {
 
         <div
           ref={rail}
-          className="snap-rail no-scrollbar -mx-[max(20px,3.2vw)] mt-6 flex gap-4 sm:mt-8 sm:gap-5 overflow-x-auto px-[max(20px,3.2vw)] pb-2 lg:mx-0 lg:mt-10 lg:px-0"
+          className="snap-rail no-scrollbar -mx-[max(20px,3.2vw)] mt-6 flex gap-4 sm:mt-8 sm:gap-5 overflow-x-auto px-[max(20px,3.2vw)] pb-2 lg:mx-0 lg:mt-10 lg:cursor-grab lg:px-0"
         >
           {TESTIMONIALS.map((t, i) => (
             <motion.figure
@@ -118,6 +120,8 @@ export default function Loved() {
             </motion.figure>
           ))}
         </div>
+
+        <RailProgress rail={railState} className="mx-auto mt-6 w-[min(240px,50%)]" />
       </div>
     </section>
   );
@@ -210,7 +214,7 @@ function ReviewVideo({
       {/* Thumbnail as a real image: optimised and lazy-loaded like the rest of
           the site, and reliable on phones where a video's own poster can
           render black. Fades out once the clip starts. */}
-      <Image
+      <Image quality={90}
         src={poster}
         alt=""
         fill
@@ -257,11 +261,13 @@ function ArrowButton({
   label,
   onClick,
   dark = false,
+  disabled,
   children,
 }: {
   label: string;
   onClick: () => void;
   dark?: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -269,7 +275,8 @@ function ArrowButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={`grid h-10 w-10 place-items-center rounded-full border transition-colors ${
+      disabled={disabled}
+      className={`tap-pad grid h-10 w-10 place-items-center rounded-full border transition-[colors,opacity] duration-300 disabled:cursor-not-allowed disabled:opacity-35 ${
         dark
           ? "border-espresso bg-espresso text-cream hover:bg-espresso-soft"
           : "border-sand bg-cream text-espresso hover:border-espresso"

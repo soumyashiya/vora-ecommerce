@@ -8,6 +8,7 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { IMG } from "@/lib/data";
 import { getProduct } from "@/lib/products";
 import { cn } from "@/lib/utils";
+import RevealImage from "@/components/motion/RevealImage";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -20,6 +21,7 @@ const TABS: {
   intro: string;
   bg: string;
   bgPos?: string;
+  bgSizes?: string;
 }[] = [
   {
     key: "formulation",
@@ -28,6 +30,10 @@ const TABS: {
     intro:
       "We stay focused on identity, purity and documentation at every step, so your results rest on material you can account for.",
     bg: IMG.aboutB,
+    // The HD still is a full 16:9 frame, so below lg it is scaled in on the pen
+    // and stand to keep the close framing the old wide strip gave.
+    bgPos: "object-right origin-[97%_70%] scale-[1.55] lg:scale-100",
+    bgSizes: "(max-width:1024px) 160vw, 100vw",
   },
   {
     key: "purity",
@@ -141,7 +147,7 @@ export default function About() {
             alt=""
             fill
             quality={90}
-            sizes="100vw"
+            sizes={tab.bgSizes ?? "100vw"}
             className={cn("object-cover", tab.bgPos ?? "object-right")}
           />
         </motion.div>
@@ -233,17 +239,17 @@ export default function About() {
 function FormulationCards() {
   return (
     <div className="grid gap-4 sm:grid-cols-3 lg:gap-5">
-      {CARDS.map((c) => (
+      {CARDS.map((c, i) => (
         <article key={c.title} className="rounded-[14px] bg-beige p-3.5">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[8px] bg-sand">
-            <Image
+          <RevealImage className="aspect-[4/3] rounded-[8px] bg-sand" radius={8} delay={i * 0.12}>
+            <Image quality={90}
               src={c.img}
               alt=""
               fill
               sizes="(max-width:640px) 92vw, 30vw"
               className={cn("object-cover", c.pos)}
             />
-          </div>
+          </RevealImage>
           <h3 className="mt-4 font-sans text-[14px] font-semibold tracking-[0.01em] text-espresso">
             {c.title}
           </h3>
@@ -291,7 +297,7 @@ function TraceCarousel() {
             className="absolute inset-0"
           >
             <Link href={`/products/${p.slug}`} aria-label={p.name} className="absolute inset-0">
-              <Image src={item.img} alt={p.name} fill sizes="(max-width:1024px) 92vw, 40vw" className="object-cover" />
+              <Image quality={90} src={item.img} alt={p.name} fill sizes="(max-width:1024px) 92vw, 40vw" className="object-cover" />
             </Link>
           </motion.div>
         </AnimatePresence>
@@ -300,7 +306,7 @@ function TraceCarousel() {
           type="button"
           onClick={() => step(-1)}
           aria-label="Previous compound"
-          className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-espresso/85 text-cream transition-colors hover:bg-espresso"
+          className="tap-pad absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-espresso/85 text-cream transition-colors hover:bg-espresso"
         >
           <FiArrowLeft size={16} />
         </button>
@@ -308,7 +314,7 @@ function TraceCarousel() {
           type="button"
           onClick={() => step(1)}
           aria-label="Next compound"
-          className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-espresso/85 text-cream transition-colors hover:bg-espresso"
+          className="tap-pad absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-espresso/85 text-cream transition-colors hover:bg-espresso"
         >
           <FiArrowRight size={16} />
         </button>

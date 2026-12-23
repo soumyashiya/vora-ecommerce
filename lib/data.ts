@@ -43,7 +43,7 @@ export const IMG = {
   // aboutA backs the guided finder, aboutB the process band. Both are warm
   // studio shots so the full-bleed sections sit in the same light as the page.
   aboutA: "/new-images/find-new.webp",
-  aboutB: "/new-images/The Rigor-bg.webp",
+  aboutB: "/new-images/rigor-bg-4k.webp",
 
   // Real Vora Labs product imagery (saved locally in /public/images/products)
   tirz: "/images/products/tirzepatide.jpeg",

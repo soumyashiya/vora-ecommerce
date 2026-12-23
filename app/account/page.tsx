@@ -51,7 +51,7 @@ export default function AccountPage() {
 
   if (authLoading || !isAuthenticated || !user) {
     return (
-      <main className="min-h-screen bg-ivory">
+      <main className="min-h-svh bg-ivory">
         <ShopHeader />
         <div className="container-x flex items-center justify-center py-32">
           <FiLoader className="animate-spin text-navy/50" size={26} />
@@ -68,7 +68,7 @@ export default function AccountPage() {
   };
 
   return (
-    <main className="min-h-screen bg-ivory">
+    <main className="min-h-svh bg-ivory">
       <ShopHeader />
 
       <div className="container-x py-12 lg:py-16">
@@ -89,7 +89,7 @@ export default function AccountPage() {
 
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.6fr] lg:items-start">
           {/* Profile */}
-          <section className="rounded-[14px] border border-sand bg-cream p-7 sm:p-8">
+          <section className="card-pad rounded-card border border-sand bg-cream">
             <h2 className="font-serif text-2xl text-navy">Profile</h2>
             <dl className="mt-6 space-y-4 text-[15px]">
               <Detail label="Name" value={user.name} />
@@ -102,7 +102,7 @@ export default function AccountPage() {
           </section>
 
           {/* Order history */}
-          <section className="rounded-[14px] border border-sand bg-cream p-7 sm:p-8">
+          <section className="card-pad rounded-card border border-sand bg-cream">
             <h2 className="font-serif text-2xl text-navy">Order history</h2>
 
             {ordersLoading ? (

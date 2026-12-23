@@ -21,7 +21,7 @@ export default function AuthLayout({
   note?: string;
 }) {
   return (
-    <main className="flex min-h-screen flex-col bg-cream">
+    <main className="flex min-h-svh flex-col bg-cream">
       <SiteHeader variant="solid" />
 
       <div className="flex flex-1 items-start justify-center px-5 py-[clamp(48px,8vw,100px)]">

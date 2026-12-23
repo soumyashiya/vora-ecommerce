@@ -5,13 +5,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiMinus, FiPlus, FiTrash2, FiArrowRight } from "react-icons/fi";
-import { useCart } from "@/components/cart/CartContext";
+import { useCart, type CartItem } from "@/components/cart/CartContext";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ShopHeader from "@/components/cart/ShopHeader";
 import Footer from "@/components/Footer";
 
 export default function CartPage() {
   const { items, setQty, remove, subtotal, count, ready } = useCart();
   const total = subtotal;
+  // Removing a line asks first; the ref keeps the copy steady while it closes.
+  const [pending, setPending] = useState<CartItem | null>(null);
+  const lastPending = useRef<CartItem | null>(null);
+  if (pending) lastPending.current = pending;
 
   // Phones: the order summary sits below the line items, so the checkout CTA
   // starts off-screen. A slim bar pins to the bottom until the real summary
@@ -41,7 +46,21 @@ export default function CartPage() {
   const hasItems = ready && items.length > 0;
 
   return (
-    <main className="min-h-screen bg-cream">
+    <main className="min-h-svh bg-cream">
+      <ConfirmDialog
+        open={Boolean(pending)}
+        title="Remove this item?"
+        body={<>{lastPending.current?.name} will be taken out of your cart.</>}
+        confirmLabel="Remove"
+        cancelLabel="Keep it"
+        destructive
+        icon={<FiTrash2 size={18} />}
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          if (pending) remove(pending.slug);
+          setPending(null);
+        }}
+      />
       <ShopHeader />
 
       <div className="container-x pb-14 pt-[clamp(32px,5vw,72px)] lg:pb-20">
@@ -86,7 +105,7 @@ export default function CartPage() {
                       href={`/products/${it.slug}`}
                       className="relative h-[86px] w-[70px] flex-none overflow-hidden rounded-[6px] bg-beige xs:h-24 xs:w-[82px] sm:h-32 sm:w-28"
                     >
-                      <Image
+                      <Image quality={90}
                         src={it.image}
                         alt={it.name}
                         fill
@@ -116,9 +135,9 @@ export default function CartPage() {
 
                         {/* Phones: remove is an icon, clear of the stepper */}
                         <button
-                          onClick={() => remove(it.slug)}
+                          onClick={() => setPending(it)}
                           aria-label={`Remove ${it.name}`}
-                          className="-mr-1 -mt-1 grid h-9 w-9 flex-none place-items-center rounded-full text-clay transition-colors hover:bg-beige hover:text-espresso sm:hidden"
+                          className="tap-pad -mr-1 -mt-1 grid h-9 w-9 flex-none place-items-center rounded-full text-clay transition-colors hover:bg-beige hover:text-espresso sm:hidden"
                         >
                           <FiTrash2 size={16} />
                         </button>
@@ -154,7 +173,7 @@ export default function CartPage() {
                         </span>
 
                         <button
-                          onClick={() => remove(it.slug)}
+                          onClick={() => setPending(it)}
                           className="tap-pad hidden items-center gap-1.5 text-[13px] font-light text-clay underline-offset-4 transition-colors hover:text-espresso hover:underline sm:flex"
                         >
                           <FiTrash2 size={14} /> Remove
@@ -167,7 +186,7 @@ export default function CartPage() {
             </div>
 
             {/* Summary */}
-            <aside className="lg:sticky lg:top-[82px] lg:self-start">
+            <aside className="lg:sticky lg:top-[calc(var(--chrome-h)+16px)] lg:self-start">
               <div className="rounded-[14px] bg-beige p-5 xs:p-6 sm:p-8">
                 <h2 className="font-serif text-[22px] tracking-display text-espresso xs:text-[24px] sm:text-[26px]">
                   Order summary
@@ -227,19 +246,19 @@ export default function CartPage() {
       {hasItems && (
         <div
           aria-hidden
-          className="bg-espresso lg:hidden"
-          style={{ height: "calc(72px + env(safe-area-inset-bottom))" }}
+          className="h-bottom-bar bg-espresso lg:hidden"
         />
       )}
 
       <AnimatePresence>
         {hasItems && showBar && (
           <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-sand bg-cream/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+            // Sticky CTA: rises on a soft spring once the main button
+            // scrolls away, and drops back out quickly when it returns.
+            initial={{ y: "100%", opacity: 0.6 }}
+            animate={{ y: 0, opacity: 1, transition: { type: "spring", stiffness: 380, damping: 36, mass: 0.9 } }}
+            exit={{ y: "100%", opacity: 0.6, transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } }}
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-sand bg-cream/95 pb-safe shadow-[0_-12px_32px_-20px_rgba(33,24,14,0.35)] backdrop-blur-md lg:hidden"
           >
             <div className="container-x flex items-center gap-3 py-3">
               <div className="min-w-0 flex-1">

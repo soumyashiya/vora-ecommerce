@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function FindYourCompoundPage() {
   return (
-    <main className="min-h-screen bg-cream">
+    <main className="min-h-svh bg-cream">
       <ShopHeader />
       <FinderQuiz />
     </main>

@@ -11,7 +11,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const DIR = "/new-images/header-shop-hover";
 
 /** Photograph for each collection tile, keyed by collection slug. */
-const GOAL_IMAGES: Record<string, string> = {
+export const GOAL_IMAGES: Record<string, string> = {
   "weight-management": "/new-images/weigh-management.webp",
   "fitness-endurance": `${DIR}/Alluvi MOTS-C Box and Pen (1).webp`,
   "growth-performance": `${DIR}/Golden tagliatelle and Alluvi studio set-4.webp`,
@@ -21,7 +21,7 @@ const GOAL_IMAGES: Record<string, string> = {
 };
 
 /** Tile order mirrors the reference layout: metabolic first, beauty last. */
-const GOAL_ORDER = [
+export const GOAL_ORDER = [
   "weight-management",
   "fitness-endurance",
   "growth-performance",
@@ -74,7 +74,7 @@ export default function ShopMegaMenu({ onNavigate }: { onNavigate: () => void })
           className="group flex items-stretch overflow-hidden rounded-[10px] bg-espresso"
         >
           <div className="relative w-[22%] min-w-[160px] flex-none">
-            <Image
+            <Image quality={90}
               src={PROMO_IMAGE}
               alt=""
               fill
@@ -114,7 +114,7 @@ export default function ShopMegaMenu({ onNavigate }: { onNavigate: () => void })
                 onClick={onNavigate}
                 className="group relative block aspect-[4/3] overflow-hidden rounded-[8px] bg-espresso"
               >
-                <Image
+                <Image quality={90}
                   src={GOAL_IMAGES[g.slug]}
                   alt=""
                   fill

@@ -16,18 +16,28 @@ export default function AccountButton({ dark = false }: { dark?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  // Close the dropdown on outside click.
+  // Close the dropdown on an outside tap or click, and on Escape (focus
+  // goes back to the trigger).
   useEffect(() => {
     if (!open) return;
-    const onClick = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   const btnCls = cn(
-    "grid h-10 w-10 place-items-center transition-opacity hover:opacity-65",
+    "grid h-[var(--nav-icon)] w-[var(--nav-icon)] place-items-center transition-opacity hover:opacity-65",
     dark ? "text-cream" : "text-espresso"
   );
 
@@ -36,6 +46,8 @@ export default function AccountButton({ dark = false }: { dark?: boolean }) {
       <div className="relative" ref={ref}>
         <button
           aria-label="Account menu"
+          aria-haspopup="menu"
+          aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
           className={btnCls}
         >
@@ -49,19 +61,20 @@ export default function AccountButton({ dark = false }: { dark?: boolean }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.98 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: "top right" }}
               className="absolute right-0 top-[calc(100%+12px)] z-50 w-64 overflow-hidden rounded-xl border border-sand bg-cream p-2 shadow-lift"
             >
               <Link
                 href="/login"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[14px] text-espresso transition-colors hover:bg-beige"
+                className="flex w-full items-center gap-2 min-h-tap rounded-lg px-3 py-2.5 text-left text-[14px] text-espresso transition-colors hover:bg-beige"
               >
                 <FiGrid size={16} /> Sign in for my orders
               </Link>
               <Link
                 href="/track"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[14px] text-espresso transition-colors hover:bg-beige"
+                className="flex w-full items-center gap-2 min-h-tap rounded-lg px-3 py-2.5 text-left text-[14px] text-espresso transition-colors hover:bg-beige"
               >
                 <FiPackage size={16} /> Track an order
               </Link>
@@ -85,9 +98,13 @@ export default function AccountButton({ dark = false }: { dark?: boolean }) {
     <div className="relative" ref={ref}>
       <button
         aria-label="Account menu"
+        aria-haspopup="menu"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "grid h-9 w-9 place-items-center rounded-full text-[14px] font-semibold transition-colors",
+          // Same box as the guest icon (--nav-icon: 40px, 44px on phones) so
+          // the two header states share one footprint and both meet --tap.
+          "grid h-[var(--nav-icon)] w-[var(--nav-icon)] place-items-center rounded-full text-[14px] font-semibold transition-colors",
           dark
             ? "bg-cream text-espresso"
             : "bg-espresso text-cream hover:bg-espresso-soft"
@@ -103,6 +120,7 @@ export default function AccountButton({ dark = false }: { dark?: boolean }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: "top right" }}
             className="absolute right-0 top-[calc(100%+12px)] z-50 w-64 overflow-hidden rounded-xl border border-sand bg-cream p-2 shadow-lift"
           >
             <div className="px-3 py-2.5">
@@ -118,21 +136,21 @@ export default function AccountButton({ dark = false }: { dark?: boolean }) {
             <Link
               href="/account"
               onClick={() => setOpen(false)}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[14px] text-espresso transition-colors hover:bg-beige"
+              className="flex w-full items-center gap-2 min-h-tap rounded-lg px-3 py-2.5 text-left text-[14px] text-espresso transition-colors hover:bg-beige"
             >
               <FiGrid size={16} /> My account
             </Link>
             <Link
               href="/track"
               onClick={() => setOpen(false)}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[14px] text-espresso transition-colors hover:bg-beige"
+              className="flex w-full items-center gap-2 min-h-tap rounded-lg px-3 py-2.5 text-left text-[14px] text-espresso transition-colors hover:bg-beige"
             >
               <FiPackage size={16} /> Track an order
             </Link>
             <div className="my-1 h-px bg-sand" />
             <button
               onClick={doLogout}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[14px] text-espresso transition-colors hover:bg-beige"
+              className="flex w-full items-center gap-2 min-h-tap rounded-lg px-3 py-2.5 text-left text-[14px] text-espresso transition-colors hover:bg-beige"
             >
               <FiLogOut size={16} /> Log out
             </button>
